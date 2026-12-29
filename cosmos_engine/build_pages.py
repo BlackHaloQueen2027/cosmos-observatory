@@ -1,4 +1,4 @@
-"""Build static GitHub Pages catalog (docs/catalog.json) from local SQLite + Kaggle AI outputs."""
+"""Build static GitHub Pages catalog (docs/catalog.json) from local SQLite + Kaggle Self-Evolving AI outputs."""
 
 from __future__ import annotations
 
@@ -13,30 +13,33 @@ DOCS_DIR.mkdir(parents=True, exist_ok=True)
 TRAINED_DIR = PROJECT_ROOT / "models_trained"
 
 
+def _read_json(path: Path, default):
+    if path.exists():
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return default
+
+
 def build_static_catalog() -> Path:
     targets = list_targets()
-    training_report = {}
-    tr_path = TRAINED_DIR / "training_report.json"
-    if tr_path.exists():
-        try:
-            training_report = json.loads(tr_path.read_text(encoding="utf-8"))
-        except Exception:
-            pass
-
-    kaggle_exotics = []
-    ke_path = TRAINED_DIR / "top_exotic_discoveries.json"
-    if ke_path.exists():
-        try:
-            kaggle_exotics = json.loads(ke_path.read_text(encoding="utf-8"))
-        except Exception:
-            pass
+    training_report = _read_json(TRAINED_DIR / "training_report.json", {})
+    kaggle_exotics = _read_json(TRAINED_DIR / "top_exotic_discoveries.json", [])
+    top_unconfirmed = _read_json(TRAINED_DIR / "top_unconfirmed_planets.json", [])
+    research_kb = _read_json(TRAINED_DIR / "research_knowledge_base.json", {})
+    evo_hist = _read_json(TRAINED_DIR / "evolution_history.json", [])
 
     payload = {
         "updated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "n_observatory_targets": len(targets),
         "n_kaggle_ood_exotics": len(kaggle_exotics),
+        "n_unconfirmed_ranked": len(top_unconfirmed),
         "training_report": training_report,
+        "evolution_history": evo_hist,
+        "research_kb": research_kb,
         "targets": targets,
+        "top_unconfirmed_planets": top_unconfirmed,
         "kaggle_ood_exotics": kaggle_exotics,
     }
     out = DOCS_DIR / "catalog.json"
