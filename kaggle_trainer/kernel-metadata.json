@@ -1,6 +1,6 @@
 {
   "id": "ecesuaslan/cosmos-evolving-ai-v2",
-  "title": "Cosmos Evolving AI v2 (Literature + Multi-Satellite)",
+  "title": "Cosmos Evolving AI v2",
   "code_file": "train_evolving_ai.py",
   "language": "python",
   "kernel_type": "script",
