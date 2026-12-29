@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+data_cache/
+*.fits
+*.part
+*.db-wal
+*.db-shm
+.env
+kaggle.json
+access_token
+reports/targets/*.json
+reports/kaggle_outputs/
