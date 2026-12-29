@@ -1,7 +1,7 @@
 {
-  "id": "ecesuaslan/cosmos-exotic-ai-trainer-v1",
-  "title": "Cosmos Exotic AI Trainer v1",
-  "code_file": "train_cosmos_ai.py",
+  "id": "ecesuaslan/cosmos-evolving-ai-v2",
+  "title": "Cosmos Evolving AI v2 (Literature + Multi-Satellite)",
+  "code_file": "train_evolving_ai.py",
   "language": "python",
   "kernel_type": "script",
   "is_private": "true",
