@@ -1,0 +1,88 @@
+name: Cosmos 24/7 Autonomous Observatory (Kaggle CPU + GitHub Pages)
+
+on:
+  schedule:
+    # Runs every 12 hours automatically even when your PC is off!
+    - cron: "0 0,12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  hunt_and_publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lightweight dependencies
+        run: |
+          pip install --quiet numpy scipy astropy httpx pillow scikit-learn kaggle
+
+      - name: Configure Kaggle API token from GitHub Secrets
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          mkdir -p ~/.kaggle
+          if [ -n "$KAGGLE_API_TOKEN" ]; then
+            printf "%s" "$KAGGLE_API_TOKEN" > ~/.kaggle/access_token
+            chmod 600 ~/.kaggle/access_token
+            echo "Kaggle token configured."
+          else
+            echo "WARNING: KAGGLE_API_TOKEN secret not set; skipping Kaggle push/pull."
+          fi
+
+      - name: Pull latest Kaggle AI & Deep Verification outputs
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -n "$KAGGLE_API_TOKEN" ]; then
+            mkdir -p models_trained reports/kaggle_outputs
+            kaggle kernels output ecesuaslan/cosmos-exotic-ai-trainer-v1 -p models_trained || true
+            kaggle kernels output ecesuaslan/cosmos-deep-exotic-verifier -p reports/kaggle_outputs || true
+          fi
+
+      - name: Run fresh live Gaia + AllWISE discovery batch (8 targets)
+        env:
+          PYTHONPATH: .
+        run: |
+          python -c "
+          from cosmos_engine.live_discovery import discover_live_exotic_batch
+          from cosmos_engine.pipeline import analyze_cosmic_target
+          for item in discover_live_exotic_batch(limit=8):
+              try:
+                  analyze_cosmic_target(item['name'], item['ra'], item['dec'], item.get('tic_id'), item['target_key'])
+              except Exception as e:
+                  print('Skip:', item['name'], e)
+          "
+
+      - name: Rebuild static GitHub Pages catalog (docs/catalog.json)
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m cosmos_engine.build_pages
+
+      - name: Dispatch next 12-hour Kaggle CPU deep verification (0 GPU quota)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -n "$KAGGLE_API_TOKEN" ]; then
+            PYTHONPATH=. python -c "
+            from cosmos_engine.kaggle_bridge import dispatch_suspicious_to_kaggle
+            print(dispatch_suspicious_to_kaggle(accelerator='cpu', min_score=20, max_targets=15))
+            " || true
+          fi
+
+      - name: Commit & Publish updated 24/7 Observatory to GitHub Pages
+        run: |
+          git config user.name "cosmos-observatory-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add docs/catalog.json models_trained/training_report.json models_trained/top_exotic_discoveries.json || true
+          git diff --staged --quiet || git commit -m "Auto-update 24/7 Observatory catalog [skip ci]"
+          git push
