@@ -1,0 +1,14 @@
+{
+  "id": "ecesuaslan/cosmos-exotic-ai-trainer-v1",
+  "title": "Cosmos Exotic AI Trainer v1",
+  "code_file": "train_cosmos_ai.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}
