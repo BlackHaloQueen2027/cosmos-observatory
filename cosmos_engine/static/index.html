@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Çoklu-Uydu Kozmik Anomali ve Egzotik Gök Cismi Gözlemevi</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --paper: #f6f4ef;
+      --sheet: #ffffff;
+      --soft: #faf9f5;
+      --ink: #161614;
+      --mid: #4e4d48;
+      --muted: #78766f;
+      --rule: #dedad0;
+      --rule2: #c8c3b6;
+      --navy: #1d3557;
+      --hi: #8c1d40;
+      --hi-bg: #fdf1f4;
+      --med: #8f5512;
+      --med-bg: #fdf6e9;
+      --ok: #1c6b48;
+      --ok-bg: #edf7f1;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Segoe UI", system-ui, sans-serif;
+      --mono: Consolas, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5; }
+    .masthead { background: var(--sheet); border-bottom: 1px solid var(--rule); padding: 18px 28px; }
+    .mh-in { max-width: 1360px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: flex-end; }
+    .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted); }
+    h1 { font-family: var(--serif); font-size: 25px; font-weight: 400; margin: 3px 0 0; }
+    .sub { color: var(--mid); font-size: 13px; margin: 2px 0 0; }
+    .scan-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    input { font-family: var(--mono); font-size: 12.5px; padding: 7px 10px; border: 1px solid var(--rule2); border-radius: 3px; background: var(--soft); color: var(--ink); }
+    button { font-size: 13px; font-weight: 500; padding: 7px 14px; border-radius: 3px; cursor: pointer; border: 1px solid var(--navy); background: var(--navy); color: #fff; }
+    button:hover { background: #162944; }
+    button:disabled { opacity: 0.5; cursor: wait; }
+
+    .strip { background: var(--soft); border-bottom: 1px solid var(--rule); padding: 9px 28px; font-size: 12.5px; color: var(--mid); }
+    .strip-in { max-width: 1360px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+    .ws { max-width: 1360px; margin: 22px auto 48px; padding: 0 28px; display: grid; grid-template-columns: 360px 1fr; gap: 22px; align-items: start; }
+    @media (max-width: 1000px) { .ws { grid-template-columns: 1fr; padding: 0 14px; } }
+    .panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; }
+    .phead { padding: 11px 16px; border-bottom: 1px solid var(--rule); background: var(--soft); font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mid); font-weight: 600; display: flex; justify-content: space-between; }
+    .trow { padding: 12px 16px; border-bottom: 1px solid var(--rule); cursor: pointer; }
+    .trow:last-child { border-bottom: none; }
+    .trow:hover { background: var(--soft); }
+    .trow.sel { background: #eef2f7; border-left: 3px solid var(--navy); padding-left: 13px; }
+    .mono { font-family: var(--mono); }
+    .muted { color: var(--muted); }
+    .tag { font-family: var(--mono); font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 3px; display: inline-block; }
+    .c-EXOTIC_HIGH_PRIORITY { background: var(--hi-bg); color: var(--hi); border: 1px solid #e7b8c6; }
+    .c-RULE_BREAKER_CANDIDATE { background: var(--med-bg); color: var(--med); border: 1px solid #ebd2a4; }
+    .c-STANDARD_BASELINE { background: var(--ok-bg); color: var(--ok); border: 1px solid #b8dec8; }
+
+    .dossier { background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; padding: 24px 28px; }
+    .dhead { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--rule); padding-bottom: 14px; }
+    .dtitle { font-family: var(--serif); font-size: 23px; font-weight: 400; margin: 0; }
+    .sh { font-family: var(--serif); font-size: 17px; font-weight: 400; margin: 22px 0 10px; padding-bottom: 5px; border-bottom: 1px solid var(--rule); }
+
+    .bands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
+    @media (max-width: 740px) { .bands { grid-template-columns: repeat(2, 1fr); } }
+    .band-card { border: 1px solid var(--rule); background: var(--soft); padding: 6px; }
+    .band-card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; background: #141413; border: 1px solid var(--ink); }
+    .band-cap { font-family: var(--mono); font-size: 10.5px; color: var(--mid); margin-top: 5px; text-align: center; }
+
+    .hyp-card { border-left: 3px solid var(--hi); background: var(--soft); padding: 10px 14px; margin-bottom: 10px; }
+    .hyp-card.med { border-left-color: var(--med); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { font-family: var(--mono); font-size: 11px; text-transform: uppercase; color: var(--muted); text-align: left; padding: 7px 8px 7px 0; border-bottom: 1px solid var(--ink); }
+    td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .alink { text-decoration: none; color: var(--navy); border: 1px solid var(--rule2); padding: 5px 10px; border-radius: 3px; font-size: 12.5px; background: var(--sheet); }
+    .alink:hover { background: #eef2f7; border-color: var(--navy); }
+    .plot-box { border: 1px solid var(--rule); min-height: 300px; background: #fff; margin-top: 10px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="mh-in">
+      <div>
+        <div class="kicker">TESS · ESA Gaia · NASA NEOWISE/AllWISE · HEASARC (XMM/Swift/Fermi) · GALEX</div>
+        <h1>Çoklu-Uydu Kozmik Anomali ve Egzotik Gök Cismi Gözlemevi</h1>
+        <p class="sub">Optik, kızılötesi, morötesi, astrometri ve X/Gama-ışını arşivlerini birleştirerek olağandışı ve kural-kırıcı gök cisimlerini tespit eder.</p>
+      </div>
+      <div class="scan-form">
+        <input id="inName" placeholder="Hedef Adı" style="width:140px;" />
+        <input id="inRa" type="number" step="0.0001" placeholder="RA (derece)" style="width:105px;" />
+        <input id="inDec" type="number" step="0.0001" placeholder="Dec (derece)" style="width:105px;" />
+        <input id="inTic" type="number" placeholder="TIC (ops.)" style="width:100px;" />
+        <button id="btnScan" onclick="scanCustom()">5 Uydu ile Tara</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="strip">
+    <div class="strip-in">
+      <div id="scanStat" class="mono">Arka plan tarama durumu alınıyor...</div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span id="kQueueStat" class="mono">Kaggle Kuyruğu: —</span>
+        <select id="kAcc" style="font-family:var(--mono); font-size:12px; padding:4px 8px; border:1px solid var(--rule2); border-radius:3px; background:var(--sheet);">
+          <option value="cpu" selected>Kaggle CPU (0 GPU Kotası)</option>
+          <option value="gpu">Kaggle GPU (30 sa/hafta)</option>
+        </select>
+        <button id="btnKPush" style="padding:4px 10px; font-size:12px;" onclick="pushKaggle()">Şüphelileri Kaggle'a Gönder</button>
+        <button style="padding:4px 10px; font-size:12px; background:var(--sheet); color:var(--ink); border-color:var(--rule2);" onclick="checkKaggle()">Durum</button>
+        <button style="padding:4px 10px; font-size:12px; background:var(--sheet); color:var(--ink); border-color:var(--rule2);" onclick="pullKaggle()">Sonuçları Çek</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="ws">
+    <aside class="panel">
+      <div class="phead">
+        <span>Kozmik Anomali Kataloğu</span>
+        <span id="tCount">0 hedef</span>
+      </div>
+      <div id="tList"></div>
+    </aside>
+
+    <section class="dossier">
+      <div id="empty" class="muted" style="padding:36px 0; text-align:center;">Soldan bir gök cismi seçin veya yukarıdan RA/Dec koordinatıyla yeni hedef taratın.</div>
+      <div id="body" class="hidden">
+        <div class="dhead">
+          <div>
+            <h2 id="dName" class="dtitle"></h2>
+            <div id="dMeta" class="mono muted" style="font-size:12px; margin-top:4px;"></div>
+          </div>
+          <div id="dScoreBox" style="text-align:right;"></div>
+        </div>
+
+        <div class="links" id="dLinks"></div>
+
+        <h3 class="sh">4 Dalga Boyunda Gerçek Uydu Görüntüleri (Optik · Yakın-IR · Orta-IR · Morötesi)</h3>
+        <div id="dBands" class="bands"></div>
+
+        <h3 class="sh">Tespit Edilen Egzotik Hipotezler &amp; Kural-Kırıcı Sinyaller</h3>
+        <div id="dHyps"></div>
+
+        <h3 class="sh">5 Uzay Arşivi Kanıt Matrisi</h3>
+        <table>
+          <thead><tr><th style="width:200px;">Uzay Görevi / Arşiv</th><th style="width:110px;">Durum</th><th>Ölçülen Parametreler</th></tr></thead>
+          <tbody id="dMatrix"></tbody>
+        </table>
+
+        <div id="lcWrap" class="hidden">
+          <h3 class="sh">TESS Zaman Serisi (Yukarı Merceklenme &amp; Anomali Profili)</h3>
+          <div id="plotLc" class="plot-box"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+  let targets = [];
+  let selKey = null;
+
+  function classLabel(c) {
+    if (c === 'EXOTIC_HIGH_PRIORITY') return 'YÜKSEK EGZOTİK ADAY';
+    if (c === 'RULE_BREAKER_CANDIDATE') return 'KURAL-KIRICI ADAY';
+    return 'STANDART';
+  }
+
+  async function refresh() {
+    const r = await fetch('/api/targets');
+    const d = await r.json();
+    targets = d.targets || [];
+    const sc = d.scanner || {};
+    document.getElementById('scanStat').innerText = sc.running
+      ? `Arka planda taranıyor (${sc.done}/${sc.total}): ${sc.current}`
+      : `Hazır · ${targets.length} hedef 5 uzay arşivinde incelendi.`;
+    document.getElementById('tCount').innerText = `${targets.length} hedef`;
+
+    const el = document.getElementById('tList');
+    el.innerHTML = targets.map(t => `
+      <div class="trow ${t.target_key === selKey ? 'sel' : ''}" onclick="openTarget('${t.target_key}')">
+        <div style="font-weight:600;">${t.name}</div>
+        <div class="mono muted" style="font-size:11px; margin-top:2px;">RA ${Number(t.ra).toFixed(3)}° · Dec ${Number(t.dec).toFixed(3)}°</div>
+        <div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center;">
+          <span class="tag c-${t.primary_class}">${classLabel(t.primary_class)}</span>
+          <span class="mono"><b>${t.exotic_score}/100</b></span>
+        </div>
+      </div>
+    `).join('');
+
+    if (!selKey && targets.length) openTarget(targets[0].target_key);
+  }
+
+  async function openTarget(key) {
+    selKey = key;
+    refreshListSel();
+    const r = await fetch(`/api/target/${key}`);
+    if (!r.ok) return;
+    const d = await r.json();
+    document.getElementById('empty').classList.add('hidden');
+    document.getElementById('body').classList.remove('hidden');
+
+    document.getElementById('dName').innerText = d.name;
+    document.getElementById('dMeta').innerText =
+      `RA: ${d.ra}° · Dec: ${d.dec}°` +
+      (d.distance_pc ? ` · Uzaklık: ${d.distance_pc} pc (${d.distance_ly} ışık yılı)` : '') +
+      (d.tic_id ? ` · TIC ${d.tic_id}` : '') + ` · ${d.scanned_at_utc}`;
+
+    document.getElementById('dScoreBox').innerHTML = `
+      <span class="tag c-${d.primary_class}" style="font-size:12px; padding:4px 10px;">${classLabel(d.primary_class)}</span>
+      <div class="mono muted" style="font-size:12px; margin-top:4px;">Egzotik Puan: <b>${d.exotic_score}/100</b></div>
+    `;
+
+    const ra = d.ra, dec = d.dec;
+    const links = [
+      `<a class="alink" href="https://aladin.cds.unistra.fr/AladinLite/?target=${ra}%20${dec}&fov=0.06" target="_blank">Aladin Çoklu-Uydu Haritası ↗</a>`,
+      `<a class="alink" href="https://simbad.u-strasbg.fr/simbad/sim-coo?Coord=${ra}${dec>=0?'+':''}${dec}&Radius=1&Radius.unit=arcmin" target="_blank">SIMBAD Kaydı ↗</a>`,
+      `<a class="alink" href="https://irsa.ipac.caltech.edu/applications/finderchart/?__action=layout.showDropDown&" target="_blank">NASA IRSA Arşivi ↗</a>`
+    ];
+    if (d.tic_id) {
+      links.unshift(`<a class="alink" href="https://exofop.ipac.caltech.edu/tess/target.php?id=${d.tic_id}" target="_blank">NASA ExoFOP (TESS) ↗</a>`);
+    }
+    document.getElementById('dLinks').innerHTML = links.join('');
+
+    const bands = [
+      ['dss2', 'DSS2 Optik (Görünür)'],
+      ['2mass', '2MASS Yakın-Kızılötesi'],
+      ['allwise', 'NASA AllWISE Orta-IR'],
+      ['galex', 'NASA GALEX Morötesi (UV)']
+    ];
+    document.getElementById('dBands').innerHTML = bands.map(([b, lbl]) => `
+      <div class="band-card">
+        <img src="/api/sky-band?ra=${ra}&dec=${dec}&band=${b}" alt="${lbl}" />
+        <div class="band-cap">${lbl}</div>
+      </div>
+    `).join('');
+
+    const hyps = d.hypotheses || [];
+    document.getElementById('dHyps').innerHTML = hyps.length
+      ? hyps.map(h => `<div class="hyp-card ${h.strength==='ORTA'?'med':''}"><div><b>${h.title_tr}</b> <span class="mono muted">(+${h.points} puan)</span></div><div style="color:var(--mid); margin-top:3px;">${h.evidence_tr}</div></div>`).join('')
+      : '<div class="muted">Bu hedefte 5 uydu arşivinde standart fizik sınırlarını aşan egzotik anomali saptanmadı.</div>';
+
+    const g = d.gaia || {}, w = d.wise || {}, he = d.heasarc || {}, m = d.mast || {}, ts = d.ts_anomalies || {}, ln = d.lensing || {};
+    document.getElementById('dMatrix').innerHTML = `
+      <tr><td><b>ESA Gaia (Astrometri/HR)</b></td><td class="mono">${g.found ? 'BULUNDU' : 'YOK'}</td><td class="mono" style="font-size:12px;">${g.found ? `RUWE=${g.ruwe} · M_G=${g.mg_abs} · BP−RP=${g.bp_rp} · Hız=${g.v_3d_kms||g.v_tan_kms||'—'} km/s · Değişken=${g.phot_variable_flag}` : (g.error||'Kayıt yok')}</td></tr>
+      <tr><td><b>NASA AllWISE / NEOWISE (IR)</b></td><td class="mono">${w.found ? 'BULUNDU' : 'YOK'}</td><td class="mono" style="font-size:12px;">${w.found ? `W1−W2=${w.w1_minus_w2} · W1−W3=${w.w1_minus_w3} · var_flg=${w.var_flg} · IR Değişken=${w.ir_variable?'EVET':'HAYIR'}` : (w.error||'Kayıt yok')}</td></tr>
+      <tr><td><b>NASA HEASARC (XMM/Swift/Fermi)</b></td><td class="mono">${he.found ? 'EŞLEŞTİ' : 'TEMİZ'}</td><td class="mono" style="font-size:12px;">${he.found ? (he.matches||[]).map(x=>`${x.mission} (${x.sample})`).join(' | ') : 'Yüksek enerjili X/Gama kaynağı yok'}</td></tr>
+      <tr><td><b>NASA MAST (TESS/JWST/HST)</b></td><td class="mono">${m.n_tess_sectors ? m.n_tess_sectors+' SEKTÖR' : 'YOK'}</td><td class="mono" style="font-size:12px;">Ek görevler: ${(m.other_missions||[]).join(', ') || '—'} · Merceklenme piki: ${ln.detected ? 'EVET ('+ln.peak_snr+'σ)' : 'Hayır'}</td></tr>
+      <tr><td><b>TESS Zaman Serisi Anomali</b></td><td class="mono">${ts.available ? 'ANALİZ EDİLDİ' : 'VERİ YOK'}</td><td class="mono" style="font-size:12px;">${ts.available ? `RMS=${ts.rms_ppm} ppm · Derin Sönme=${ts.n_deep_dip_events} (CV=${ts.dip_depth_cv}) · HF Salınım=${ts.hf_oscillation_power} @ ${ts.hf_peak_freq_cpd} c/d` : '—'}</td></tr>
+    `;
+
+    const lc = d.lc_plot || {};
+    const wrap = document.getElementById('lcWrap');
+    if (lc.available && lc.time && lc.time.length) {
+      wrap.classList.remove('hidden');
+      Plotly.newPlot('plotLc', [
+        { x: lc.time, y: lc.flux, mode: 'markers', name: `TESS Sektör ${lc.sector}`, marker: { size: 3, color: '#1d3557' } }
+      ], {
+        paper_bgcolor: '#fff', plot_bgcolor: '#fff', margin: { t: 30, r: 16, b: 40, l: 56 },
+        xaxis: { title: 'BTJD', showline: true, linecolor: '#161614', gridcolor: '#ece9e1' },
+        yaxis: { title: 'Normalize Akı', showline: true, linecolor: '#161614', gridcolor: '#ece9e1' }
+      }, { responsive: true });
+    } else {
+      wrap.classList.add('hidden');
+    }
+  }
+
+  function refreshListSel() {
+    document.querySelectorAll('.trow').forEach((el, i) => {
+      if (targets[i]) el.classList.toggle('sel', targets[i].target_key === selKey);
+    });
+  }
+
+  async function scanCustom() {
+    const name = document.getElementById('inName').value.trim();
+    const ra = parseFloat(document.getElementById('inRa').value);
+    const dec = parseFloat(document.getElementById('inDec').value);
+    const ticVal = document.getElementById('inTic').value.trim();
+    if (!name || isNaN(ra) || isNaN(dec)) { alert('Ad, RA ve Dec değerlerini girin.'); return; }
+    const btn = document.getElementById('btnScan');
+    btn.disabled = true; btn.innerText = 'Taranıyor...';
+    try {
+      const r = await fetch('/api/scan', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, ra, dec, tic_id: ticVal ? parseInt(ticVal, 10) : null })
+      });
+      if (!r.ok) throw new Error((await r.json()).detail || 'Hata');
+      const d = await r.json();
+      selKey = d.target_key;
+      await refresh();
+      openTarget(d.target_key);
+    } catch (e) {
+      alert('Tarama hatası: ' + e.message);
+    } finally {
+      btn.disabled = false; btn.innerText = '5 Uydu ile Tara';
+    }
+  }
+
+  async function refreshKaggleQueue() {
+    try {
+      const r = await fetch('/api/kaggle/queue?min_score=20');
+      const d = await r.json();
+      document.getElementById('kQueueStat').innerText = `Kaggle Derin Kuyruk: ${d.count} şüpheli hedef (puan ≥ 20)`;
+    } catch (e) {}
+  }
+
+  async function pushKaggle() {
+    const acc = document.getElementById('kAcc').value;
+    const btn = document.getElementById('btnKPush');
+    btn.disabled = true; btn.innerText = 'Gönderiliyor...';
+    try {
+      const r = await fetch('/api/kaggle/dispatch', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accelerator: acc, min_score: 20, max_targets: 12, dry_run: false })
+      });
+      const d = await r.json();
+      alert(d.ok ? `Kaggle'a gönderildi (${d.n_targets} şüpheli hedef, ${d.accelerator.toUpperCase()}): ${d.kernel_ref}` : `Gönderilemedi: ${d.message || d.stderr}`);
+    } catch (e) {
+      alert('Hata: ' + e.message);
+    } finally {
+      btn.disabled = false; btn.innerText = "Şüphelileri Kaggle'a Gönder";
+      refreshKaggleQueue();
+    }
+  }
+
+  async function checkKaggle() {
+    const r = await fetch('/api/kaggle/status');
+    const d = await r.json();
+    alert(`Kaggle Durumu (${d.kernel_ref}):\n${d.status_text}`);
+  }
+
+  async function pullKaggle() {
+    const r = await fetch('/api/kaggle/pull', { method: 'POST' });
+    const d = await r.json();
+    alert(d.ok ? `${d.n_results} derin doğrulama sonucu indirildi (${d.completed_at_utc})!` : (d.message || d.stderr || 'Henüz hazır değil.'));
+  }
+
+  refresh();
+  refreshKaggleQueue();
+  setInterval(refresh, 5000);
+  setInterval(refreshKaggleQueue, 12000);
+</script>
+</body>
+</html>
