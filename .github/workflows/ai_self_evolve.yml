@@ -1,0 +1,92 @@
+name: Self-Evolving Astrophysics AI (Quota-Smart Kaggle + Literature + Pages)
+
+on:
+  schedule:
+    # Daily at 03:30 UTC on FREE Kaggle CPU (0 GPU quota burned!)
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+    inputs:
+      accelerator:
+        description: "Kaggle accelerator (cpu saves 100% GPU quota; gpu uses weekly 30h quota)"
+        required: false
+        default: "cpu"
+        type: choice
+        options:
+          - cpu
+          - gpu
+
+permissions:
+  contents: write
+
+jobs:
+  evolve_ai:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Kaggle CLI
+        run: pip install --quiet kaggle
+
+      - name: Configure Kaggle API token
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          mkdir -p ~/.kaggle
+          printf "%s" "$KAGGLE_API_TOKEN" > ~/.kaggle/access_token
+          chmod 600 ~/.kaggle/access_token
+
+      - name: Pull previous Kaggle Evolving AI v2 results (if completed)
+        run: |
+          mkdir -p models_trained
+          kaggle kernels output ecesuaslan/cosmos-evolving-ai-v2 -p models_trained || true
+
+      - name: Update evolution history & rebuild GitHub Pages catalog
+        env:
+          PYTHONPATH: .
+        run: |
+          python -c "
+          import json, pathlib
+          tr = pathlib.Path('models_trained/training_report.json')
+          hist_p = pathlib.Path('models_trained/evolution_history.json')
+          hist = json.loads(hist_p.read_text()) if hist_p.exists() else []
+          if tr.exists():
+              d = json.loads(tr.read_text())
+              ts = d.get('completed_at_utc')
+              if ts and not any(x.get('completed_at_utc') == ts for x in hist):
+                  hist.append({
+                      'completed_at_utc': ts,
+                      'roc_auc_cv5': (d.get('exoplanet_vetter_ai') or {}).get('roc_auc_cv5'),
+                      'n_samples': (d.get('exoplanet_vetter_ai') or {}).get('n_samples'),
+                      'papers_harvested': (d.get('knowledge_harvest') or {}).get('total_papers_harvested'),
+                      'ra_slice': (d.get('cosmos_exotic_ood_ai') or {}).get('ra_slice'),
+                  })
+                  hist_p.write_text(json.dumps(hist[-60:], indent=2))
+          "
+          python -m cosmos_engine.build_pages
+
+      - name: Push next Quota-Smart Kaggle Evolving AI run
+        env:
+          ACCEL: ${{ github.event.inputs.accelerator || 'cpu' }}
+        run: |
+          python -c "
+          import json, os, pathlib
+          p = pathlib.Path('kaggle_trainer/kernel-metadata.json')
+          m = json.loads(p.read_text())
+          m['enable_gpu'] = 'true' if os.environ.get('ACCEL') == 'gpu' else 'false'
+          p.write_text(json.dumps(m, indent=2))
+          "
+          kaggle kernels push -p kaggle_trainer
+
+      - name: Commit & Publish updated AI knowledge + discoveries to GitHub Pages
+        run: |
+          git config user.name "cosmos-ai-evolution-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add docs/catalog.json models_trained/training_report.json models_trained/top_exotic_discoveries.json models_trained/top_unconfirmed_planets.json models_trained/research_knowledge_base.json models_trained/evolution_history.json || true
+          git diff --staged --quiet || git commit -m "Auto-evolve AI knowledge, planets & exotics [skip ci]"
+          git push
