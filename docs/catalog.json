@@ -1,0 +1,880 @@
+{
+  "updated_at_utc": "2026-12-29 19:25 UTC",
+  "n_observatory_targets": 19,
+  "n_kaggle_ood_exotics": 25,
+  "training_report": {
+    "completed_at_utc": "2026-12-29 19:17 UTC",
+    "elapsed_sec": 77.79,
+    "exoplanet_vetter_ai": {
+      "feature_names": [
+        "log10_period",
+        "duration_hr",
+        "log10_depth_ppm",
+        "planet_radius_re",
+        "log10_insol",
+        "teq_k",
+        "snr",
+        "tmag",
+        "st_teff",
+        "st_logg",
+        "st_rad",
+        "st_dist",
+        "dur_over_p13"
+      ],
+      "trained_at_utc": "2026-12-29 19:17 UTC",
+      "n_samples": 2891,
+      "roc_auc_cv5": 0.9283,
+      "pr_auc_cv5": 0.9153,
+      "accuracy_cv5": 0.8585
+    },
+    "cosmos_exotic_ood_ai": {
+      "feature_names": [
+        "mg_abs",
+        "bp_rp",
+        "log10_ruwe",
+        "log10_aen",
+        "log10_vtan"
+      ],
+      "trained_at_utc": "2026-12-29 19:17 UTC",
+      "n_stars": 2000
+    },
+    "top_5_exotic_preview": [
+      {
+        "source_id": "4804994151301264000",
+        "ra": 87.51567,
+        "dec": -40.40317,
+        "distance_pc": 2146.6,
+        "mg_abs": -0.52,
+        "bp_rp": 5.54,
+        "ruwe": 0.78,
+        "v_tan_kms": 44.2,
+        "ood_anomaly_z": 29.487
+      },
+      {
+        "source_id": "4799647840433398528",
+        "ra": 81.62086,
+        "dec": -44.35068,
+        "distance_pc": 34.5,
+        "mg_abs": 10.95,
+        "bp_rp": 2.86,
+        "ruwe": 5.87,
+        "v_tan_kms": 17.7,
+        "ood_anomaly_z": 11.361
+      },
+      {
+        "source_id": "4803265856460710400",
+        "ra": 89.93107,
+        "dec": -43.69256,
+        "distance_pc": 103.3,
+        "mg_abs": 8.16,
+        "bp_rp": 2.62,
+        "ruwe": 2.83,
+        "v_tan_kms": 9.8,
+        "ood_anomaly_z": 11.264
+      },
+      {
+        "source_id": "4803221463678507264",
+        "ra": 88.82605,
+        "dec": -43.71351,
+        "distance_pc": 106.1,
+        "mg_abs": 8.79,
+        "bp_rp": 2.56,
+        "ruwe": 1.84,
+        "v_tan_kms": 4.0,
+        "ood_anomaly_z": 11.105
+      },
+      {
+        "source_id": "2882646087590492416",
+        "ra": 89.40752,
+        "dec": -40.1278,
+        "distance_pc": 879.5,
+        "mg_abs": -1.19,
+        "bp_rp": -0.24,
+        "ruwe": 0.97,
+        "v_tan_kms": 33.3,
+        "ood_anomaly_z": 10.978
+      }
+    ]
+  },
+  "targets": [
+    {
+      "target_key": "gaia_2251742720",
+      "name": "Gaia 51742720 (Gaia Yüksek-RUWE Yoldaş Adayı)",
+      "tic_id": null,
+      "ra": 176.393893,
+      "dec": -49.997857,
+      "distance_pc": 121.45,
+      "exotic_score": 32,
+      "primary_class": "RULE_BREAKER_CANDIDATE",
+      "summary_tr": "Gaia 51742720 (Gaia Yüksek-RUWE Yoldaş Adayı): Egzotik Puan 32/100 (RULE_BREAKER_CANDIDATE) — Sessiz Kara Delik / Kompakt Yoldaş (Nötron Yıldızı / X-Işını İkilisi).",
+      "report_path": "D:\\mitau\\cosmos_anomaly_engine\\reports\\targets\\gaia_2251742720.json",
+      "scanned_at": "2026-12-29 19:14 UTC",
+      "hypotheses": [
+        {
+          "code": "COMPACT_OBJECT_OR_SILENT_BH",
+          "title_tr": "Sessiz Kara Delik / Kompakt Yoldaş (Nötron Yıldızı / X-Işını İkilisi)",
+          "strength": "YÜKSEK",
+          "points": 32,
+          "evidence_tr": "Gaia RUWE=85.41 (>1.45: çözülmemiş ağır yoldaş/yalpalama) · Astrometrik fazlalık gürültüsü=9.00 mas"
+        }
+      ],
+      "missions_hit": {
+        "ESA_Gaia": true,
+        "NASA_NEOWISE_AllWISE": false,
+        "NASA_HEASARC_X_Gamma": false,
+        "NASA_TESS": false,
+        "MAST_Extra": []
+      }
+    },
+    {
+      "target_key": "gaia_1179090816",
+      "name": "Gaia 79090816 (Gaia Yüksek-RUWE Yoldaş Adayı)",
+      "tic_id": null,
+      "ra": 93.129198,
+      "dec": -35.647149,
+      "distance_pc": 308.02,
+      "exotic_score": 32,
+      "primary_class": "RULE_BREAKER_CANDIDATE",
+      "summary_tr": "Gaia 79090816 (Gaia Yüksek-RUWE Yoldaş Adayı): Egzotik Puan 32/100 (RULE_BREAKER_CANDIDATE) — Sessiz Kara Delik / Kompakt Yoldaş (Nötron Yıldızı / X-Işını İkilisi).",
+      "report_path": "D:\\mitau\\cosmos_anomaly_engine\\reports\\targets\\gaia_1179090816.json",
+      "scanned_at": "2026-12-29 19:09 UTC",
+      "hypotheses": [
+        {
+          "code": "COMPACT_OBJECT_OR_SILENT_BH",
+          "title_tr": "Sessiz Kara Delik / Kompakt Yoldaş (Nötron Yıldızı / X-Işını İkilisi)",
+          "strength": "YÜKSEK",
+          "points": 32,
+          "evidence_tr": "Gaia RUWE=83.02 (>1.45: çözülmemiş ağır yoldaş/yalpalama) · Astrometrik fazlalık gürültüsü=8.18 mas"
+        }
+      ],
+      "missions_hit": {
+        "ESA_Gaia": true,
+        "NASA_NEOWISE_AllWISE": false,
+        "NASA_HEASARC_X_Gamma": false,
+        "NASA_TESS": false,
+        "MAST_Extra": []
+      }
+    },
+    {
+      "target_key": "gaia_bh1",
+      "name": "Gaia BH1 (Sessiz Kara Delik İkilisi)",
+      "tic_id": null,
+      "ra": 262.1712,
+      "dec": -0.5811,
+      "distance_pc": 483.09,
+      "exotic_score": 32,
+      "primary_class": "RULE_BREAKER_CANDIDATE",
+      "summary_tr": "Gaia BH1 (Sessiz Kara Delik İkilisi): Egzotik Puan 32/100 (RULE_BREAKER_CANDIDATE) — Sessiz Kara Delik / Kompakt Yoldaş (Nötron Yıldızı / X-Işını İkilisi).",
+      "report_path": "D:\\mitau\\cosmos_anomaly_engine\\reports\\targets\\gaia_bh1.json",
+      "scanned_at": "2026-12-29 18:33 UTC",
+      "hypotheses": [
+        {
+          "code": "COMPACT_OBJECT_OR_SILENT_BH",
+          "title_tr": "Sessiz Kara Delik / Kompakt Yoldaş (Nötron Yıldızı / X-Işını İkilisi)",
+          "strength": "YÜKSEK",
+          "points": 32,
+          "evidence_tr": "Gaia RUWE=7.64 (>1.45: çözülmemiş ağır yoldaş/yalpalama) · Astrometrik fazlalık gürültüsü=1.02 mas"
+        }
+      ],
+      "missions_hit": {
+        "ESA_Gaia": true,
+        "NASA_NEOWISE_AllWISE": false,
+        "NASA_HEASARC_X_Gamma": false,
+        "NASA_TESS": false,
+        "MAST_Extra": []
+      }
+    },
+    {
+      "target_key": "gaia_9193509760",
+      "name": "Gaia 93509760 (Gaia Yüksek-RUWE Yoldaş Adayı)",
+      "tic_id": null,
+      "ra": 178.012497,
+      "dec": 51.526289,
+      "distance_pc": null,
+      "exotic_score": 30,
+      "primary_class": "RULE_BREAKER_CANDIDATE",
+      "summary_tr": "Gaia 93509760 (Gaia Yüksek-RUWE Yoldaş Adayı): Egzotik Puan 30/100 (RULE_BREAKER_CANDIDATE) — Görsel Çift Çekirdek / Yakın İkiz Yapı (Merceklenme veya Yakın Çift), Görsel Uzama / Jet / Toz Bulutsusu Morfolojisi.",
+      "report_path": "D:\\mitau\\cosmos_anomaly_engine\\reports\\targets\\gaia_9193509760.json",
+      "scanned_at": "2026-12-29 19:14 UTC",
+      "hypotheses": [
+        {
+          "code": "CV_TWIN_CORE",
+          "title_tr": "Görsel Çift Çekirdek / Yakın İkiz Yapı (Merceklenme veya Yakın Çift)",
+          "strength": "YÜKSEK",
+          "points": 16,
+          "evidence_tr": "Optik/Yakın-IR görüntüde merkezde birbirine yakın güçlü ikiz pik saptandı (DSS2 pik=2)."
+        },
+        {
+          "code": "CV_ELONGATED_JET_OR_NEBULA",
+          "title_tr": "Görsel Uzama / Jet / Toz Bulutsusu Morfolojisi",
+          "strength": "ORTA",
+          "points": 14,
+          "evidence_tr": "Piksel 2. moment eliptikliği yüksek (e=0.51) — jet, galaksi diski veya genişleyen toz zarfı imzası."
+        }
+      ],
+      "missions_hit": {
+        "ESA_Gaia": false,
+        "NASA_NEOWISE_AllWISE": false,
+        "NASA_HEASARC_X_Gamma": false,
+        "NASA_TESS": false,
+        "MAST_Extra": []
+      }
+    },
+    {
+      "target_key": "gaia_4431445760",
+      "name": "Gaia 31445760 (Gaia Hızlı / Kaçak Yıldız Adayı)",
+      "tic_id": null,
+      "ra": 152.780554,
+      "dec": -34.309945,
+      "distance_pc": 701.95,
+      "exotic_score": 24,
+      "primary_class": "RULE_BREAKER_CANDIDATE",
+      "summary_tr": "Gaia 31445760 (Gaia Hızlı / Kaçak Yıldız Adayı): Egzotik Puan 24/100 (RULE_BREAKER_CANDIDATE) — Yüksek Hızlı / Kaçak Yıldız (Süpernova veya Kara Delik Fırlatması).",
+      "report_path": "D:\\mitau\\cosmos_anomaly_engine\\reports\\targets\\gaia_4431445760.json",
+      "scanned_at": "2026-12-29 19:11 UTC",
+      "hypotheses": [
+        {
+          "code": "HYPERVELOCITY_RUNAWAY",
+          "title_tr": "Yüksek Hızlı / Kaçak Yıldız (Süpernova veya Kara Delik Fırlatması)",
+          "strength": "YÜKSEK",
+          "points": 24,
+          "evidence_tr": "Gaia uzay hızı ≈ 340.5 km/s (standart galaktik disk hızının çok üzerinde)."
+        }
+      ],
+      "missions_hit": {
+        "ESA_Gaia": true,
+        "NASA_NEOWISE_AllWISE": false,
+        "NASA_HEASARC_X_Gamma": false,
+        "NASA_TESS": false,
+        "MAST_Extra": []
+      }
+    },
+    {
+      "target_key": "cygnus_x1",
+      "name": "Cygnus X-1 (Kara Delik X-Işını İkilisi)",
+      "tic_id": 102604645,
+      "ra": 299.5903,
+      "dec": 35.2016,
+      "distance_pc": null,
+      "exotic_score": 22,
+      "primary_class": "RULE_BREAKER_CANDIDATE",
+      "summary_tr": "Cygnus X-1 (Kara Delik X-Işını İkilisi): Egzotik Puan 22/100 (RULE_BREAKER_CANDIDATE) — Düzensiz / Asimetrik Sönme (Öte-Kuyrukluyıldız, Parçalanan Gezegen veya Boyajian Tipi).",
+      "report_path": "D:\\mitau\\cosmos_anomaly_engine\\reports\\targets\\cygnus_x1.json",
+      "scanned_at": "2026-12-29 18:33 UTC",
+      "hypotheses": [
+        {
+          "code": "EXOCOMET_OR_BOYAJIAN_DIPPER",
+          "title_tr": "Düzensiz / Asimetrik Sönme (Öte-Kuyrukluyıldız, Parçalanan Gezegen veya Boyajian Tipi)",
+          "strength": "YÜKSEK",
+          "points": 22,
+          "evidence_tr": "Derinlik oynaklığı CV=0.96, asimetri=1.00, çarpıklık=0.72, basıklık=-0.6."
+        }
+      ],
+      "missions_hit": {
+        "ESA_Gaia": false,
+        "NASA_NEOWISE_AllWISE": false,
+        "NASA_HEASARC_X_Gamma": false,
+        "NASA_TESS": true,
+        "MAST_Extra": [
+          "HLSP"
+        ]
+      }
+    },
+    {
+      "target_key": "gaia_8859368960",
+      "name": "Gaia 59368960 (Gaia Yüksek-RUWE Yoldaş Adayı)",
+      "tic_id": null,
+      "ra": 237.03633,
+      "dec": -70.261565,
+      "distance_pc": null,
+      "exotic_score": 16,
+      "primary_class": "STANDARD_BASELINE",
+      "summary_tr": "Gaia 59368960 (Gaia Yüksek-RUWE Yoldaş Adayı): Egzotik Puan 16/100 (STANDARD_BASELINE) — Görsel Çift Çekirdek / Yakın İkiz Yapı (Merceklenme veya Yakın Çift).",
+      "report_path": "D:\\mitau\\cosmos_anomaly_engine\\reports\\targets\\gaia_8859368960.json",
+      "scanned_at": "2026-12-29 19:23 UTC",
+      "hypotheses": [
+        {
+          "code": "CV_TWIN_CORE",
+          "title_tr": "Görsel Çift Çekirdek / Yakın İkiz Yapı (Merceklenme veya Yakın Çift)",
+          "strength": "YÜKSEK",
+          "points": 16,
+          "evidence_tr": "Optik/Yakın-IR görüntüde merkezde birbirine yakın güçlü ikiz pik saptandı (DSS2 pik=9)."
+        }
+      ],
+      "missions_hit": {
+        "ESA_Gaia": false,
+        "NASA_NEOWISE_AllWISE": false,
+        "NASA_HEASARC_X_Gamma": false,
+        "NASA_TESS": false,
+        "MAST_Extra": []
+      }
+    },
+    {
+      "target_key": "gaia_7325180032",
+      "name": "Gaia 25180032 (Gaia Hızlı / Kaçak Yıldız Adayı)",
+      "tic_id": null,
+      "ra": 181.196648,
+      "dec": -27.678904,
+      "distance_pc": null,
+      "exotic_score": 16,
+      "primary_class": "STANDARD_BASELINE",
+      "summary_tr": "Gaia 25180032 (Gaia Hızlı / Kaçak Yıldız Adayı): Egzotik Puan 16/100 (STANDARD_BASELINE) — Görsel Çift Çekirdek / Yakın İkiz Yapı (Merceklenme veya Yakın Çift).",
+      "report_path": "D:\\mitau\\cosmos_anomaly_engine\\reports\\targets\\gaia_7325180032.json",
+      "scanned_at": "2026-12-29 19:15 UTC",
+      "hypotheses": [
+        {
+          "code": "CV_TWIN_CORE",
+          "title_tr": "Görsel Çift Çekirdek / Yakın İkiz Yapı (Merceklenme veya Yakın Çift)",
+          "strength": "YÜKSEK",
+          "points": 16,
+          "evidence_tr": "Optik/Yakın-IR görüntüde merkezde birbirine yakın güçlü ikiz pik saptandı (DSS2 pik=2)."
+        }
+      ],
+      "missions_hit": {
+        "ESA_Gaia": false,
+        "NASA_NEOWISE_AllWISE": false,
+        "NASA_HEASARC_X_Gamma": false,
+        "NASA_TESS": false,
+        "MAST_Extra": []
+      }
+    },
+    {
+      "target_key": "gaia_2621251328",
+      "name": "Gaia 21251328 (Gaia Hızlı / Kaçak Yıldız Adayı)",
+      "tic_id": null,
+      "ra": 144.381526,
+      "dec": 62.314778,
+      "distance_pc": null,
+      "exotic_score": 16,
+      "primary_class": "STANDARD_BASELINE",
+      "summary_tr": "Gaia 21251328 (Gaia Hızlı / Kaçak Yıldız Adayı): Egzotik Puan 16/100 (STANDARD_BASELINE) — Görsel Çift Çekirdek / Yakın İkiz Yapı (Merceklenme veya Yakın Çift).",
+      "report_path": "D:\\mitau\\cosmos_anomaly_engine\\reports\\targets\\gaia_2621251328.json",
+      "scanned_at": "2026-12-29 19:11 UTC",
+      "hypotheses": [
+        {
+          "code": "CV_TWIN_CORE",
+          "title_tr": "Görsel Çift Çekirdek / Yakın İkiz Yapı (Merceklenme veya Yakın Çift)",
+          "strength": "YÜKSEK",
+          "points": 16,
+          "evidence_tr": "Optik/Yakın-IR görüntüde merkezde birbirine yakın güçlü ikiz pik saptandı (DSS2 pik=2)."
+        }
+      ],
+      "missions_hit": {
+        "ESA_Gaia": false,
+        "NASA_NEOWISE_AllWISE": false,
+        "NASA_HEASARC_X_Gamma": false,
+        "NASA_TESS": false,
+        "MAST_Extra": []
+      }
+    },
+    {
+      "target_key": "gaia_0151663104",
+      "name": "Gaia 51663104 (Gaia Hızlı / Kaçak Yıldız Adayı)",
+      "tic_id": null,
+      "ra": 157.44802,
+      "dec": -36.300947,
+      "distance_pc": null,
+      "exotic_score": 16,
+      "primary_class": "STANDARD_BASELINE",
+      "summary_tr": "Gaia 51663104 (Gaia Hızlı / Kaçak Yıldız Adayı): Egzotik Puan 16/100 (STANDARD_BASELINE) — Görsel Çift Çekirdek / Yakın İkiz Yapı (Merceklenme veya Yakın Çift).",
+      "report_path": "D:\\mitau\\cosmos_anomaly_engine\\reports\\targets\\gaia_0151663104.json",
+      "scanned_at": "2026-12-29 19:08 UTC",
+      "hypotheses": [
+        {
+          "code": "CV_TWIN_CORE",
+          "title_tr": "Görsel Çift Çekirdek / Yakın İkiz Yapı (Merceklenme veya Yakın Çift)",
+          "strength": "YÜKSEK",
+          "points": 16,
+          "evidence_tr": "Optik/Yakın-IR görüntüde merkezde birbirine yakın güçlü ikiz pik saptandı (DSS2 pik=3)."
+        }
+      ],
+      "missions_hit": {
+        "ESA_Gaia": false,
+        "NASA_NEOWISE_AllWISE": false,
+        "NASA_HEASARC_X_Gamma": false,
+        "NASA_TESS": false,
+        "MAST_Extra": []
+      }
+    },
+    {
+      "target_key": "gaia_2144666624",
+      "name": "Gaia 44666624 (Gaia Hızlı / Kaçak Yıldız Adayı)",
+      "tic_id": null,
+      "ra": 155.111149,
+      "dec": 10.111099,
+      "distance_pc": null,
+      "exotic_score": 16,
+      "primary_class": "STANDARD_BASELINE",
+      "summary_tr": "Gaia 44666624 (Gaia Hızlı / Kaçak Yıldız Adayı): Egzotik Puan 16/100 (STANDARD_BASELINE) — Görsel Çift Çekirdek / Yakın İkiz Yapı (Merceklenme veya Yakın Çift).",
+      "report_path": "D:\\mitau\\cosmos_anomaly_engine\\reports\\targets\\gaia_2144666624.json",
+      "scanned_at": "2026-12-29 19:07 UTC",
+      "hypotheses": [
+        {
+          "code": "CV_TWIN_CORE",
+          "title_tr": "Görsel Çift Çekirdek / Yakın İkiz Yapı (Merceklenme veya Yakın Çift)",
+          "strength": "YÜKSEK",
+          "points": 16,
+          "evidence_tr": "Optik/Yakın-IR görüntüde merkezde birbirine yakın güçlü ikiz pik saptandı (DSS2 pik=3)."
+        }
+      ],
+      "missions_hit": {
+        "ESA_Gaia": false,
+        "NASA_NEOWISE_AllWISE": false,
+        "NASA_HEASARC_X_Gamma": false,
+        "NASA_TESS": false,
+        "MAST_Extra": []
+      }
+    },
+    {
+      "target_key": "gaia_9806348544",
+      "name": "Gaia 06348544 (Gaia Yüksek-RUWE Yoldaş Adayı)",
+      "tic_id": null,
+      "ra": 227.85462,
+      "dec": 41.944735,
+      "distance_pc": null,
+      "exotic_score": 0,
+      "primary_class": "STANDARD_BASELINE",
+      "summary_tr": "Gaia 06348544 (Gaia Yüksek-RUWE Yoldaş Adayı): Egzotik Puan 0/100 — 5 uydu arşivinde standart fizik davranışıyla uyumlu.",
+      "report_path": "D:\\mitau\\cosmos_anomaly_engine\\reports\\targets\\gaia_9806348544.json",
+      "scanned_at": "2026-12-29 19:23 UTC",
+      "hypotheses": [],
+      "missions_hit": {
+        "ESA_Gaia": false,
+        "NASA_NEOWISE_AllWISE": false,
+        "NASA_HEASARC_X_Gamma": false,
+        "NASA_TESS": false,
+        "MAST_Extra": []
+      }
+    },
+    {
+      "target_key": "gaia_8938049664",
+      "name": "Gaia 38049664 (Gaia Hızlı / Kaçak Yıldız Adayı)",
+      "tic_id": null,
+      "ra": 210.275401,
+      "dec": 15.101593,
+      "distance_pc": null,
+      "exotic_score": 0,
+      "primary_class": "STANDARD_BASELINE",
+      "summary_tr": "Gaia 38049664 (Gaia Hızlı / Kaçak Yıldız Adayı): Egzotik Puan 0/100 — 5 uydu arşivinde standart fizik davranışıyla uyumlu.",
+      "report_path": "D:\\mitau\\cosmos_anomaly_engine\\reports\\targets\\gaia_8938049664.json",
+      "scanned_at": "2026-12-29 19:20 UTC",
+      "hypotheses": [],
+      "missions_hit": {
+        "ESA_Gaia": false,
+        "NASA_NEOWISE_AllWISE": false,
+        "NASA_HEASARC_X_Gamma": false,
+        "NASA_TESS": false,
+        "MAST_Extra": []
+      }
+    },
+    {
+      "target_key": "gaia_5103077248",
+      "name": "Gaia 03077248 (Gaia Hızlı / Kaçak Yıldız Adayı)",
+      "tic_id": null,
+      "ra": 206.469153,
+      "dec": 13.816444,
+      "distance_pc": null,
+      "exotic_score": 0,
+      "primary_class": "STANDARD_BASELINE",
+      "summary_tr": "Gaia 03077248 (Gaia Hızlı / Kaçak Yıldız Adayı): Egzotik Puan 0/100 — 5 uydu arşivinde standart fizik davranışıyla uyumlu.",
+      "report_path": "D:\\mitau\\cosmos_anomaly_engine\\reports\\targets\\gaia_5103077248.json",
+      "scanned_at": "2026-12-29 19:19 UTC",
+      "hypotheses": [],
+      "missions_hit": {
+        "ESA_Gaia": false,
+        "NASA_NEOWISE_AllWISE": false,
+        "NASA_HEASARC_X_Gamma": false,
+        "NASA_TESS": false,
+        "MAST_Extra": []
+      }
+    },
+    {
+      "target_key": "gaia_7988242176",
+      "name": "Gaia 88242176 (Gaia Hızlı / Kaçak Yıldız Adayı)",
+      "tic_id": null,
+      "ra": 179.077867,
+      "dec": 31.1199,
+      "distance_pc": null,
+      "exotic_score": 0,
+      "primary_class": "STANDARD_BASELINE",
+      "summary_tr": "Gaia 88242176 (Gaia Hızlı / Kaçak Yıldız Adayı): Egzotik Puan 0/100 — 5 uydu arşivinde standart fizik davranışıyla uyumlu.",
+      "report_path": "D:\\mitau\\cosmos_anomaly_engine\\reports\\targets\\gaia_7988242176.json",
+      "scanned_at": "2026-12-29 19:15 UTC",
+      "hypotheses": [],
+      "missions_hit": {
+        "ESA_Gaia": false,
+        "NASA_NEOWISE_AllWISE": false,
+        "NASA_HEASARC_X_Gamma": false,
+        "NASA_TESS": false,
+        "MAST_Extra": []
+      }
+    },
+    {
+      "target_key": "gaia_0479719040",
+      "name": "Gaia 79719040 (Gaia Yüksek-RUWE Yoldaş Adayı)",
+      "tic_id": null,
+      "ra": 92.14993,
+      "dec": -25.862093,
+      "distance_pc": null,
+      "exotic_score": 0,
+      "primary_class": "STANDARD_BASELINE",
+      "summary_tr": "Gaia 79719040 (Gaia Yüksek-RUWE Yoldaş Adayı): Egzotik Puan 0/100 — 5 uydu arşivinde standart fizik davranışıyla uyumlu.",
+      "report_path": "D:\\mitau\\cosmos_anomaly_engine\\reports\\targets\\gaia_0479719040.json",
+      "scanned_at": "2026-12-29 19:10 UTC",
+      "hypotheses": [],
+      "missions_hit": {
+        "ESA_Gaia": false,
+        "NASA_NEOWISE_AllWISE": false,
+        "NASA_HEASARC_X_Gamma": false,
+        "NASA_TESS": false,
+        "MAST_Extra": []
+      }
+    },
+    {
+      "target_key": "pi_mensae",
+      "name": "Pi Mensae (Standart Gezegenli Kontrol Yıldızı)",
+      "tic_id": 261136679,
+      "ra": 84.2993,
+      "dec": -80.4646,
+      "distance_pc": null,
+      "exotic_score": 0,
+      "primary_class": "STANDARD_BASELINE",
+      "summary_tr": "Pi Mensae (Standart Gezegenli Kontrol Yıldızı): Egzotik Puan 0/100 — 5 uydu arşivinde standart fizik davranışıyla uyumlu.",
+      "report_path": "D:\\mitau\\cosmos_anomaly_engine\\reports\\targets\\pi_mensae.json",
+      "scanned_at": "2026-12-29 18:34 UTC",
+      "hypotheses": [],
+      "missions_hit": {
+        "ESA_Gaia": false,
+        "NASA_NEOWISE_AllWISE": false,
+        "NASA_HEASARC_X_Gamma": false,
+        "NASA_TESS": true,
+        "MAST_Extra": [
+          "HLSP"
+        ]
+      }
+    },
+    {
+      "target_key": "beta_pictoris",
+      "name": "Beta Pictoris (Öte-Kuyrukluyıldız & Enkaz Diski)",
+      "tic_id": 270577175,
+      "ra": 86.8212,
+      "dec": -51.0665,
+      "distance_pc": null,
+      "exotic_score": 0,
+      "primary_class": "STANDARD_BASELINE",
+      "summary_tr": "Beta Pictoris (Öte-Kuyrukluyıldız & Enkaz Diski): Egzotik Puan 0/100 — 5 uydu arşivinde standart fizik davranışıyla uyumlu.",
+      "report_path": "D:\\mitau\\cosmos_anomaly_engine\\reports\\targets\\beta_pictoris.json",
+      "scanned_at": "2026-12-29 18:33 UTC",
+      "hypotheses": [],
+      "missions_hit": {
+        "ESA_Gaia": false,
+        "NASA_NEOWISE_AllWISE": false,
+        "NASA_HEASARC_X_Gamma": false,
+        "NASA_TESS": true,
+        "MAST_Extra": [
+          "HLSP"
+        ]
+      }
+    },
+    {
+      "target_key": "boyajian_star",
+      "name": "Boyajian's Star / Tabby's Star (Düzensiz Sönme Anomalisi)",
+      "tic_id": 185336364,
+      "ra": 301.5644,
+      "dec": 44.4569,
+      "distance_pc": 443.55,
+      "exotic_score": 0,
+      "primary_class": "STANDARD_BASELINE",
+      "summary_tr": "Boyajian's Star / Tabby's Star (Düzensiz Sönme Anomalisi): Egzotik Puan 0/100 — 5 uydu arşivinde standart fizik davranışıyla uyumlu.",
+      "report_path": "D:\\mitau\\cosmos_anomaly_engine\\reports\\targets\\boyajian_star.json",
+      "scanned_at": "2026-12-29 18:33 UTC",
+      "hypotheses": [],
+      "missions_hit": {
+        "ESA_Gaia": true,
+        "NASA_NEOWISE_AllWISE": false,
+        "NASA_HEASARC_X_Gamma": false,
+        "NASA_TESS": true,
+        "MAST_Extra": [
+          "HLSP"
+        ]
+      }
+    }
+  ],
+  "kaggle_ood_exotics": [
+    {
+      "source_id": "4804994151301264000",
+      "ra": 87.51567,
+      "dec": -40.40317,
+      "distance_pc": 2146.6,
+      "mg_abs": -0.52,
+      "bp_rp": 5.54,
+      "ruwe": 0.78,
+      "v_tan_kms": 44.2,
+      "ood_anomaly_z": 29.487
+    },
+    {
+      "source_id": "4799647840433398528",
+      "ra": 81.62086,
+      "dec": -44.35068,
+      "distance_pc": 34.5,
+      "mg_abs": 10.95,
+      "bp_rp": 2.86,
+      "ruwe": 5.87,
+      "v_tan_kms": 17.7,
+      "ood_anomaly_z": 11.361
+    },
+    {
+      "source_id": "4803265856460710400",
+      "ra": 89.93107,
+      "dec": -43.69256,
+      "distance_pc": 103.3,
+      "mg_abs": 8.16,
+      "bp_rp": 2.62,
+      "ruwe": 2.83,
+      "v_tan_kms": 9.8,
+      "ood_anomaly_z": 11.264
+    },
+    {
+      "source_id": "4803221463678507264",
+      "ra": 88.82605,
+      "dec": -43.71351,
+      "distance_pc": 106.1,
+      "mg_abs": 8.79,
+      "bp_rp": 2.56,
+      "ruwe": 1.84,
+      "v_tan_kms": 4.0,
+      "ood_anomaly_z": 11.105
+    },
+    {
+      "source_id": "2882646087590492416",
+      "ra": 89.40752,
+      "dec": -40.1278,
+      "distance_pc": 879.5,
+      "mg_abs": -1.19,
+      "bp_rp": -0.24,
+      "ruwe": 0.97,
+      "v_tan_kms": 33.3,
+      "ood_anomaly_z": 10.978
+    },
+    {
+      "source_id": "2882403031098330880",
+      "ra": 89.72277,
+      "dec": -40.87448,
+      "distance_pc": 3266.0,
+      "mg_abs": -1.61,
+      "bp_rp": 2.51,
+      "ruwe": 1.35,
+      "v_tan_kms": 26.4,
+      "ood_anomaly_z": 10.328
+    },
+    {
+      "source_id": "4805435880097448448",
+      "ra": 82.73099,
+      "dec": -44.1118,
+      "distance_pc": 131.5,
+      "mg_abs": 8.39,
+      "bp_rp": 2.16,
+      "ruwe": 2.54,
+      "v_tan_kms": 13.4,
+      "ood_anomaly_z": 9.652
+    },
+    {
+      "source_id": "4802798426580413568",
+      "ra": 85.75764,
+      "dec": -42.84804,
+      "distance_pc": 767.1,
+      "mg_abs": -0.64,
+      "bp_rp": -0.18,
+      "ruwe": 1.08,
+      "v_tan_kms": 23.6,
+      "ood_anomaly_z": 9.266
+    },
+    {
+      "source_id": "4802627486882372992",
+      "ra": 85.72036,
+      "dec": -44.06841,
+      "distance_pc": 41.1,
+      "mg_abs": 10.76,
+      "bp_rp": 2.74,
+      "ruwe": 1.07,
+      "v_tan_kms": 22.7,
+      "ood_anomaly_z": 9.188
+    },
+    {
+      "source_id": "4805477936417129728",
+      "ra": 82.85228,
+      "dec": -43.58541,
+      "distance_pc": 31.4,
+      "mg_abs": 10.21,
+      "bp_rp": 2.57,
+      "ruwe": 17.75,
+      "v_tan_kms": 49.5,
+      "ood_anomaly_z": 8.473
+    },
+    {
+      "source_id": "2882592971732704512",
+      "ra": 89.26102,
+      "dec": -40.73579,
+      "distance_pc": 1696.2,
+      "mg_abs": -0.89,
+      "bp_rp": 2.1,
+      "ruwe": 1.28,
+      "v_tan_kms": 90.3,
+      "ood_anomaly_z": 8.349
+    },
+    {
+      "source_id": "4800456707331760896",
+      "ra": 80.91971,
+      "dec": -43.53969,
+      "distance_pc": 136.6,
+      "mg_abs": 8.13,
+      "bp_rp": 2.27,
+      "ruwe": 1.66,
+      "v_tan_kms": 27.1,
+      "ood_anomaly_z": 8.236
+    },
+    {
+      "source_id": "4799669216487727616",
+      "ra": 81.42114,
+      "dec": -44.04739,
+      "distance_pc": 324.6,
+      "mg_abs": 5.56,
+      "bp_rp": 0.82,
+      "ruwe": 0.91,
+      "v_tan_kms": 307.8,
+      "ood_anomaly_z": 8.175
+    },
+    {
+      "source_id": "4799695501687516032",
+      "ra": 81.47468,
+      "dec": -43.87327,
+      "distance_pc": 2184.1,
+      "mg_abs": -2.33,
+      "bp_rp": 2.23,
+      "ruwe": 1.16,
+      "v_tan_kms": 85.2,
+      "ood_anomaly_z": 7.994
+    },
+    {
+      "source_id": "4800493540971259904",
+      "ra": 80.19478,
+      "dec": -43.48555,
+      "distance_pc": 1251.1,
+      "mg_abs": 1.19,
+      "bp_rp": -0.06,
+      "ruwe": 0.91,
+      "v_tan_kms": 108.1,
+      "ood_anomaly_z": 7.844
+    },
+    {
+      "source_id": "2882430518889003136",
+      "ra": 89.85697,
+      "dec": -40.62806,
+      "distance_pc": 3134.4,
+      "mg_abs": -2.09,
+      "bp_rp": 2.08,
+      "ruwe": 1.2,
+      "v_tan_kms": 124.2,
+      "ood_anomaly_z": 7.814
+    },
+    {
+      "source_id": "4804874338893214592",
+      "ra": 86.64246,
+      "dec": -40.87162,
+      "distance_pc": 59.3,
+      "mg_abs": 10.04,
+      "bp_rp": 2.71,
+      "ruwe": 1.24,
+      "v_tan_kms": 35.6,
+      "ood_anomaly_z": 7.736
+    },
+    {
+      "source_id": "2882407463504579072",
+      "ra": 89.614,
+      "dec": -40.75861,
+      "distance_pc": 1534.0,
+      "mg_abs": 2.8,
+      "bp_rp": 0.98,
+      "ruwe": 1.01,
+      "v_tan_kms": 354.2,
+      "ood_anomaly_z": 7.452
+    },
+    {
+      "source_id": "4805815623925788928",
+      "ra": 82.54198,
+      "dec": -42.44812,
+      "distance_pc": 3002.2,
+      "mg_abs": 0.7,
+      "bp_rp": 0.4,
+      "ruwe": 0.9,
+      "v_tan_kms": 73.3,
+      "ood_anomaly_z": 7.206
+    },
+    {
+      "source_id": "4803051172518825600",
+      "ra": 84.36458,
+      "dec": -42.37609,
+      "distance_pc": 102.7,
+      "mg_abs": 7.59,
+      "bp_rp": 1.91,
+      "ruwe": 7.94,
+      "v_tan_kms": 8.0,
+      "ood_anomaly_z": 7.063
+    },
+    {
+      "source_id": "4803268811398204032",
+      "ra": 89.89314,
+      "dec": -43.57267,
+      "distance_pc": 2932.2,
+      "mg_abs": -1.74,
+      "bp_rp": 2.16,
+      "ruwe": 1.21,
+      "v_tan_kms": 35.7,
+      "ood_anomaly_z": 6.999
+    },
+    {
+      "source_id": "4803975552564909568",
+      "ra": 88.32619,
+      "dec": -41.95528,
+      "distance_pc": 274.2,
+      "mg_abs": 1.42,
+      "bp_rp": 0.14,
+      "ruwe": 1.32,
+      "v_tan_kms": 6.9,
+      "ood_anomaly_z": 6.813
+    },
+    {
+      "source_id": "5572077986129117312",
+      "ra": 94.18975,
+      "dec": -40.30162,
+      "distance_pc": 2020.2,
+      "mg_abs": -0.38,
+      "bp_rp": 1.82,
+      "ruwe": 1.58,
+      "v_tan_kms": 86.5,
+      "ood_anomaly_z": 6.722
+    },
+    {
+      "source_id": "4802205549294599424",
+      "ra": 85.69565,
+      "dec": -44.83113,
+      "distance_pc": 73.7,
+      "mg_abs": 8.94,
+      "bp_rp": 1.95,
+      "ruwe": 10.31,
+      "v_tan_kms": 28.3,
+      "ood_anomaly_z": 6.705
+    },
+    {
+      "source_id": "4803242247023759104",
+      "ra": 89.86178,
+      "dec": -43.79549,
+      "distance_pc": 1809.0,
+      "mg_abs": -1.65,
+      "bp_rp": 1.81,
+      "ruwe": 1.31,
+      "v_tan_kms": 57.6,
+      "ood_anomaly_z": 6.559
+    }
+  ]
+}
