@@ -68,6 +68,27 @@
         <tbody id="oodBody"></tbody>
       </table>
     </div>
+
+    <h2>Kendi Eğittiğimiz AI Tarafından En Yüksek Puanlı 25 Doğrulanmamış TESS Gezegen Adayı (PC)</h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr><th>TOI</th><th>TIC ID</th><th>Periyot (g)</th><th>Yarıçap (R⊕)</th><th>Teq (K)</th><th>SNR</th><th>AI Gezegen Olasılığı</th><th>ExoFOP</th></tr>
+        </thead>
+        <tbody id="pcBody"></tbody>
+      </table>
+    </div>
+
+    <h2>Güncel Akademik Araştırma Akışı (arXiv · OpenAlex · MIT · Cambridge · NASA · ESA · CAS)</h2>
+    <div id="instSummary" class="muted" style="margin-bottom:10px;"></div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr><th>Tarih</th><th>Kaynak</th><th>Başlık</th><th>Kurumlar</th></tr>
+        </thead>
+        <tbody id="paperBody"></tbody>
+      </table>
+    </div>
   </main>
 
 <script>
@@ -124,6 +145,34 @@
         <td><a href="https://aladin.cds.unistra.fr/AladinLite/?target=${x.ra}%20${x.dec}&fov=0.05" target="_blank">Aladin ↗</a></td>
       </tr>
     `).join('');
+
+    const pcs = d.top_unconfirmed_planets || [];
+    document.getElementById('pcBody').innerHTML = pcs.length ? pcs.map(p => `
+      <tr class="mono" style="font-size:12px;">
+        <td><b>TOI ${p.toi}</b></td>
+        <td>${p.tic_id}</td>
+        <td>${p.period_days}</td>
+        <td>${p.radius_re}</td>
+        <td>${p.teq_k || '—'}</td>
+        <td>${p.snr || '—'}</td>
+        <td><b>${(Number(p.ai_planet_prob)*100).toFixed(1)}%</b></td>
+        <td><a href="https://exofop.ipac.caltech.edu/tess/target.php?id=${p.tic_id}" target="_blank">ExoFOP ↗</a></td>
+      </tr>
+    `).join('') : '<tr><td colspan="8" class="muted">İlk Evolving AI v2 koşusu tamamlandığında otomatik dolacak.</td></tr>';
+
+    const kb = d.research_kb || {};
+    const hits = kb.prestigious_institution_hits || {};
+    const hitTxt = Object.entries(hits).map(([k, v]) => `${k}: ${v}`).join(' · ');
+    document.getElementById('instSummary').innerText = hitTxt ? `Prestijli Kurum Eşleşmeleri (${kb.total_papers_harvested || 0} makale): ${hitTxt}` : 'Güncel akademik makale hasadı ilk günlük koşuda otomatik dolacak.';
+    const papers = kb.latest_papers || [];
+    document.getElementById('paperBody').innerHTML = papers.length ? papers.slice(0, 25).map(p => `
+      <tr>
+        <td class="mono" style="font-size:11.5px; white-space:nowrap;">${p.date || ''}</td>
+        <td class="mono" style="font-size:11.5px;">${p.source || ''}</td>
+        <td><a href="${p.url || '#'}" target="_blank">${p.title}</a></td>
+        <td class="muted">${(p.institutions || []).join(', ')}</td>
+      </tr>
+    `).join('') : '<tr><td colspan="4" class="muted">Makale akışı yükleniyor...</td></tr>';
   }
   boot();
 </script>
