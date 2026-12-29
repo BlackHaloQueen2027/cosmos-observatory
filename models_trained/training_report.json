@@ -1,0 +1,94 @@
+{
+  "completed_at_utc": "2026-12-29 19:17 UTC",
+  "elapsed_sec": 77.79,
+  "exoplanet_vetter_ai": {
+    "feature_names": [
+      "log10_period",
+      "duration_hr",
+      "log10_depth_ppm",
+      "planet_radius_re",
+      "log10_insol",
+      "teq_k",
+      "snr",
+      "tmag",
+      "st_teff",
+      "st_logg",
+      "st_rad",
+      "st_dist",
+      "dur_over_p13"
+    ],
+    "trained_at_utc": "2026-12-29 19:17 UTC",
+    "n_samples": 2891,
+    "roc_auc_cv5": 0.9283,
+    "pr_auc_cv5": 0.9153,
+    "accuracy_cv5": 0.8585
+  },
+  "cosmos_exotic_ood_ai": {
+    "feature_names": [
+      "mg_abs",
+      "bp_rp",
+      "log10_ruwe",
+      "log10_aen",
+      "log10_vtan"
+    ],
+    "trained_at_utc": "2026-12-29 19:17 UTC",
+    "n_stars": 2000
+  },
+  "top_5_exotic_preview": [
+    {
+      "source_id": "4804994151301264000",
+      "ra": 87.51567,
+      "dec": -40.40317,
+      "distance_pc": 2146.6,
+      "mg_abs": -0.52,
+      "bp_rp": 5.54,
+      "ruwe": 0.78,
+      "v_tan_kms": 44.2,
+      "ood_anomaly_z": 29.487
+    },
+    {
+      "source_id": "4799647840433398528",
+      "ra": 81.62086,
+      "dec": -44.35068,
+      "distance_pc": 34.5,
+      "mg_abs": 10.95,
+      "bp_rp": 2.86,
+      "ruwe": 5.87,
+      "v_tan_kms": 17.7,
+      "ood_anomaly_z": 11.361
+    },
+    {
+      "source_id": "4803265856460710400",
+      "ra": 89.93107,
+      "dec": -43.69256,
+      "distance_pc": 103.3,
+      "mg_abs": 8.16,
+      "bp_rp": 2.62,
+      "ruwe": 2.83,
+      "v_tan_kms": 9.8,
+      "ood_anomaly_z": 11.264
+    },
+    {
+      "source_id": "4803221463678507264",
+      "ra": 88.82605,
+      "dec": -43.71351,
+      "distance_pc": 106.1,
+      "mg_abs": 8.79,
+      "bp_rp": 2.56,
+      "ruwe": 1.84,
+      "v_tan_kms": 4.0,
+      "ood_anomaly_z": 11.105
+    },
+    {
+      "source_id": "2882646087590492416",
+      "ra": 89.40752,
+      "dec": -40.1278,
+      "distance_pc": 879.5,
+      "mg_abs": -1.19,
+      "bp_rp": -0.24,
+      "ruwe": 0.97,
+      "v_tan_kms": 33.3,
+      "ood_anomaly_z": 10.978
+    }
+  ]
+}
