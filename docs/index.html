@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7/24 Kozmik Anomali ve Ötegezegen Gözlemevi</title>
+  <style>
+    :root {
+      --paper: #f6f4ef; --sheet: #ffffff; --soft: #faf9f5; --ink: #161614;
+      --mid: #4e4d48; --muted: #78766f; --rule: #dedad0; --navy: #1d3557;
+      --hi: #8c1d40; --hi-bg: #fdf1f4; --med: #8f5512; --med-bg: #fdf6e9;
+      --ok: #1c6b48; --ok-bg: #edf7f1;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Segoe UI", system-ui, sans-serif;
+      --mono: Consolas, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5; }
+    header { background: var(--sheet); border-bottom: 1px solid var(--rule); padding: 20px 28px; }
+    .in { max-width: 1240px; margin: 0 auto; }
+    .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    h1 { font-family: var(--serif); font-size: 26px; font-weight: 400; margin: 4px 0 4px; }
+    .sub { color: var(--mid); margin: 0; font-size: 13px; }
+    .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 20px auto; }
+    .kpi { background: var(--sheet); border: 1px solid var(--rule); padding: 14px 16px; border-radius: 4px; }
+    .kpi .k { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; color: var(--muted); }
+    .kpi .v { font-family: var(--mono); font-size: 20px; font-weight: 600; margin-top: 4px; }
+    main { max-width: 1240px; margin: 0 auto 48px; padding: 0 28px; }
+    h2 { font-family: var(--serif); font-size: 19px; font-weight: 400; border-bottom: 1px solid var(--rule); padding-bottom: 6px; margin: 26px 0 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+    .card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; padding: 16px; }
+    .mono { font-family: var(--mono); }
+    .muted { color: var(--muted); font-size: 12px; }
+    .tag { font-family: var(--mono); font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 3px; display: inline-block; }
+    .c-EXOTIC_HIGH_PRIORITY { background: var(--hi-bg); color: var(--hi); border: 1px solid #e7b8c6; }
+    .c-RULE_BREAKER_CANDIDATE { background: var(--med-bg); color: var(--med); border: 1px solid #ebd2a4; }
+    .c-STANDARD_BASELINE { background: var(--ok-bg); color: var(--ok); border: 1px solid #b8dec8; }
+    .img-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    .img-row img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border: 1px solid var(--ink); background: #141413; display: block; }
+    table { width: 100%; border-collapse: collapse; background: var(--sheet); border: 1px solid var(--rule); font-size: 13px; }
+    th { font-family: var(--mono); font-size: 11px; text-transform: uppercase; color: var(--muted); text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--ink); background: var(--soft); }
+    td { padding: 8px 10px; border-bottom: 1px solid var(--rule); }
+    a { color: var(--navy); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="in">
+      <div class="kicker">7/24 Otonom Uzay Arşivi · GitHub Actions + Kaggle CPU + ESA Gaia + NASA TESS/AllWISE/HEASARC</div>
+      <h1>Çoklu-Uydu Kozmik Anomali ve Egzotik Gök Cismi Kataloğu</h1>
+      <p class="sub" id="updatedLine">Son güncelleme yükleniyor...</p>
+    </div>
+  </header>
+
+  <main>
+    <div id="kpis" class="kpi-strip"></div>
+
+    <h2>5-Uydu Arşivinde İncelenen Egzotik &amp; Kural-Kırıcı Hedefler</h2>
+    <div id="targetGrid" class="grid"></div>
+
+    <h2>Kaggle Gözetimsiz Yapay Zekâsı (OOD) ile Bulunan En Aykırı 25 Gaia Gök Cismi</h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr><th>Gaia Source ID</th><th>RA / Dec</th><th>Uzaklık</th><th>M_G</th><th>BP − RP</th><th>RUWE</th><th>Hız (km/s)</th><th>OOD Z</th><th>Harita</th></tr>
+        </thead>
+        <tbody id="oodBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+<script>
+  function clsLbl(c) {
+    if (c === 'EXOTIC_HIGH_PRIORITY') return 'YÜKSEK EGZOTİK';
+    if (c === 'RULE_BREAKER_CANDIDATE') return 'KURAL-KIRICI';
+    return 'STANDART';
+  }
+
+  async function boot() {
+    const r = await fetch('./catalog.json');
+    const d = await r.json();
+    document.getElementById('updatedLine').innerText = `Son otomatik bulut güncellemesi: ${d.updated_at_utc}`;
+
+    const ai = (d.training_report || {}).exoplanet_vetter_ai || {};
+    document.getElementById('kpis').innerHTML = `
+      <div class="kpi"><div class="k">5-Uydu Hedef Sayısı</div><div class="v">${d.n_observatory_targets}</div></div>
+      <div class="kpi"><div class="k">Kaggle OOD Egzotik Keşif</div><div class="v">${d.n_kaggle_ood_exotics}</div></div>
+      <div class="kpi"><div class="k">ExoPlanet-Vetter AI ROC-AUC</div><div class="v">${ai.roc_auc_cv5 ? (ai.roc_auc_cv5*100).toFixed(2)+'%' : '—'}</div></div>
+      <div class="kpi"><div class="k">Eğitim Verisi (NASA TOI)</div><div class="v">${ai.n_samples || '—'}</div></div>
+    `;
+
+    document.getElementById('targetGrid').innerHTML = (d.targets || []).map(t => {
+      const optUrl = `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS/P/DSS2/color&ra=${t.ra}&dec=${t.dec}&fov=0.05&width=220&height=220&format=jpg`;
+      const irUrl = `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS/P/allWISE/color&ra=${t.ra}&dec=${t.dec}&fov=0.05&width=220&height=220&format=jpg`;
+      const aladin = `https://aladin.cds.unistra.fr/AladinLite/?target=${t.ra}%20${t.dec}&fov=0.06`;
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;">
+            <b>${t.name}</b>
+            <span class="tag c-${t.primary_class}">${clsLbl(t.primary_class)} (${t.exotic_score})</span>
+          </div>
+          <div class="mono muted" style="margin-top:3px;">RA ${Number(t.ra).toFixed(4)}° · Dec ${Number(t.dec).toFixed(4)}° ${t.distance_pc ? '· '+t.distance_pc+' pc' : ''}</div>
+          <div class="img-row">
+            <img src="${optUrl}" loading="lazy" alt="DSS2 Optik" title="DSS2 Optik" />
+            <img src="${irUrl}" loading="lazy" alt="AllWISE Kızılötesi" title="AllWISE Orta-IR" />
+          </div>
+          <div style="font-size:12.5px; color:var(--mid);">${t.summary_tr || ''}</div>
+          <div style="margin-top:8px; font-size:12px;"><a href="${aladin}" target="_blank">Aladin Çoklu-Uydu Haritasında Aç ↗</a></div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('oodBody').innerHTML = (d.kaggle_ood_exotics || []).map(x => `
+      <tr class="mono" style="font-size:12px;">
+        <td>${x.source_id}</td>
+        <td>${x.ra}, ${x.dec}</td>
+        <td>${x.distance_pc} pc</td>
+        <td>${x.mg_abs}</td>
+        <td>${x.bp_rp}</td>
+        <td><b>${x.ruwe}</b></td>
+        <td>${x.v_tan_kms}</td>
+        <td><b>${x.ood_anomaly_z}</b></td>
+        <td><a href="https://aladin.cds.unistra.fr/AladinLite/?target=${x.ra}%20${x.dec}&fov=0.05" target="_blank">Aladin ↗</a></td>
+      </tr>
+    `).join('');
+  }
+  boot();
+</script>
+</body>
+</html>
