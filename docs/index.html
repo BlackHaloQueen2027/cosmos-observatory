@@ -216,6 +216,35 @@
     .plot-box { border: 1px solid var(--rule); background: #fff; min-height: 320px; padding: 4px; }
     .local-only { display: none; }
     .hidden { display: none; }
+
+    /* Unified 3-App Live Agent Monitor + 4-Band Spotlight */
+    .fleet-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px;
+    }
+    @media (max-width: 1120px) { .fleet-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .fleet-grid { grid-template-columns: 1fr; } }
+    .fcard {
+      background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: 3px; padding: 11px 13px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .fcard-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .fcard-prog-bg { height: 6px; background: #e8e4da; border-radius: 3px; overflow: hidden; }
+    .fcard-prog-fill { height: 100%; background: var(--navy); transition: width 0.25s; }
+    .fcard-body { display: flex; gap: 9px; align-items: center; }
+    .fcard-thumb { width: 48px; height: 48px; object-fit: cover; background: #141413; border: 1px solid var(--ink); flex-shrink: 0; }
+    .spotlight {
+      background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: 3px;
+      padding: 13px 15px; margin-bottom: 18px;
+      display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start;
+    }
+    @media (max-width: 960px) { .spotlight { grid-template-columns: 1fr; } }
+    .sp-bands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .sp-b img { width: 100%; aspect-ratio: 1/1; object-fit: cover; background: #141413; border: 1px solid var(--ink); display: block; }
+    .sp-b span { display: block; font-family: var(--mono); font-size: 9.5px; color: var(--muted); text-align: center; margin-top: 2px; }
+    .sp-ev {
+      display: grid; grid-template-columns: 64px 140px 1fr 56px; gap: 8px;
+      padding: 4px 0; border-bottom: 1px dashed var(--rule); font-size: 11.5px; align-items: baseline;
+    }
   </style>
 </head>
 <body>
@@ -273,6 +302,38 @@
   <main>
     <!-- TAB 1: LIVE AI SITE & TARGET INSPECTOR -->
     <section id="view-live" class="view active">
+      <div class="bar" style="justify-content:space-between; margin-bottom:8px;">
+        <div>
+          <h2 class="sec-h" style="margin:0; border:none;">3 Yerel Gözlemevi + Kaggle Bulut — Canlı Ajan Filosu</h2>
+          <div class="muted" style="font-size:12px;">Her 2 saniyede bir 8765, 8770 ve 8775 ajanlarının o an hangi sitede, hangi gök cismini incelediğini canlı yoklar.</div>
+        </div>
+        <label style="font-size:12px; display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="checkbox" id="spFollowCheck" /> Tamamlanan cismi katalogda otomatik aç
+        </label>
+      </div>
+      <div id="fleetGrid" class="fleet-grid"></div>
+
+      <div class="spotlight">
+        <div>
+          <div class="ptitle" style="margin-bottom:6px;">8770 Canlı 4-Bant Mikroskop</div>
+          <div id="spTitle" style="font-weight:700; font-size:14px;">Bekleniyor...</div>
+          <div id="spCoords" class="mono muted" style="font-size:11px; margin-bottom:8px;">—</div>
+          <div id="spBands" class="sp-bands"></div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+            <span id="spStage" style="font-weight:600; font-size:13px;">—</span>
+            <span id="spStep" class="mono" style="font-size:11px; color:var(--navy);">0/6</span>
+          </div>
+          <div class="fcard-prog-bg" style="margin:6px 0;"><div id="spProgFill" class="fcard-prog-fill" style="width:0%"></div></div>
+          <div class="mono" style="font-size:11px; color:var(--mid); margin-bottom:8px;">
+            Site: <b id="spSite">—</b> · <span id="spDetail">—</span>
+          </div>
+          <div class="mono muted" style="font-size:10px; text-transform:uppercase; margin-bottom:3px;">Anlık Alt-Adım Akışı</div>
+          <div id="spFeed" style="max-height:132px; overflow-y:auto;"></div>
+        </div>
+      </div>
+
       <div class="bar" style="justify-content:space-between;">
         <div>
           <h2 class="sec-h" style="margin:0; border:none;">Bağlı 8 Uzay Arşivi ve Yapay Zekâ Durum Kartları</h2>
@@ -826,6 +887,113 @@
 
   loadData();
   if (IS_LOCAL) setInterval(loadData, 6000);
+
+  // ── Unified 3-App Live Fleet Polling + 8770 4-Band Spotlight (2.0s) ──
+  const FLEET_APPS = [
+    { port: 8765, name: 'TESS Ötegezegen Avcısı', url: 'http://127.0.0.1:8765/' },
+    { port: 8770, name: 'Çoklu-Uydu & 4-Bant CV', url: 'http://127.0.0.1:8770/' },
+    { port: 8775, name: 'Süperlüminal & İkiz Lab', url: 'http://127.0.0.1:8775/' },
+  ];
+  let lastSpDone = null;
+
+  function renderFleetCardHtml(app, d) {
+    if (!d) {
+      return `<div class="fcard">
+        <div class="fcard-head"><a href="${app.url}" target="_blank"><b>${app.port} · ${esc(app.name)}</b></a><span class="badge">OFFLINE</span></div>
+        <div class="muted" style="font-size:11.5px;">Yerel sunucu erişilemiyor.</div>
+      </div>`;
+    }
+    const tgt = d.current_target || d.last_completed || {};
+    const st = d.current_step || {};
+    const thumb = tgt.sky_preview_url
+      ? (tgt.sky_preview_url.startsWith('http') ? tgt.sky_preview_url : `http://127.0.0.1:${app.port}${tgt.sky_preview_url}`)
+      : '';
+    return `<div class="fcard">
+      <div class="fcard-head">
+        <a href="${app.url}" target="_blank" style="font-weight:700;font-size:12.5px;">${app.port} · ${esc(app.name)}</a>
+        <span class="badge ${d.running ? 'b-ok' : 'b-warn'}">${d.running ? 'CANLI' : 'BEKLEMEDE'}</span>
+      </div>
+      <div class="fcard-body">
+        ${thumb ? `<img class="fcard-thumb" src="${esc(thumb)}" alt="" loading="lazy"/>` : ''}
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(tgt.name || '—')}</div>
+          <div class="mono muted" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(st.site_domain || '—')} · ${st.step_index || 0}/${st.step_total || 0}</div>
+        </div>
+      </div>
+      <div class="fcard-prog-bg"><div class="fcard-prog-fill" style="width:${st.progress_pct || 0}%"></div></div>
+      <div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(st.detail_tr || '')}">${esc(st.stage_title_tr || 'Hazır')}</div>
+    </div>`;
+  }
+
+  async function pollFleet() {
+    const results = await Promise.all(FLEET_APPS.map(async app => {
+      try {
+        const r = await fetch(`http://127.0.0.1:${app.port}/api/agent-live`);
+        return r.ok ? await r.json() : null;
+      } catch (_e) { return null; }
+    }));
+
+    const m = (DATA && DATA.meta) || {};
+    const act0 = ((DATA && DATA.activity_stream) || [])[0] || {};
+    const cloudCard = `<div class="fcard">
+      <div class="fcard-head">
+        <a href="https://www.kaggle.com/code/ecesuaslan/cosmos-evolving-ai-v2" target="_blank" style="font-weight:700;font-size:12.5px;">Bulut · Kaggle ↔ GitHub</a>
+        <span class="badge ${m.active_kaggle_status==='RUNNING' ? 'b-ok' : 'b-warn'}">${esc(m.active_kaggle_status || 'HAZIR')}</span>
+      </div>
+      <div style="font-size:12px;font-weight:600;">${esc(m.active_kaggle_kernel || 'cosmos-evolving-ai-v2')}</div>
+      <div class="mono muted" style="font-size:10.5px;">7/24 Röle · ${esc((DATA && DATA.updated_at_utc) || '—')}</div>
+      <div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(act0.finding_tr || 'GitHub Pages aktif')}</div>
+    </div>`;
+
+    document.getElementById('fleetGrid').innerHTML =
+      FLEET_APPS.map((a, i) => renderFleetCardHtml(a, results[i])).join('') + cloudCard;
+
+    const d8770 = results[1];
+    if (d8770) {
+      const tgt = d8770.current_target || d8770.last_completed;
+      if (tgt) {
+        document.getElementById('spTitle').innerText = tgt.name || '—';
+        document.getElementById('spCoords').innerText = tgt.coords_label || '—';
+        if (tgt.ra != null && tgt.dec != null) {
+          const bands = [['dss2','DSS2'],['2mass','2MASS'],['allwise','WISE'],['galex','GALEX']];
+          const sig = `${Number(tgt.ra).toFixed(4)}_${Number(tgt.dec).toFixed(4)}`;
+          const bEl = document.getElementById('spBands');
+          if (bEl.dataset.sig !== sig) {
+            bEl.dataset.sig = sig;
+            bEl.innerHTML = bands.map(([b, lbl]) => {
+              const url = IS_LOCAL
+                ? `/api/sky-band?ra=${tgt.ra}&dec=${tgt.dec}&band=${b}`
+                : `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=${{dss2:'CDS/P/DSS2/color','2mass':'CDS/P/2MASS/color',allwise:'CDS/P/allWISE/color',galex:'CDS/P/GALEXGR6_7/NUV'}[b]}&ra=${tgt.ra}&dec=${tgt.dec}&fov=0.05&width=160&height=160&format=jpg`;
+              return `<div class="sp-b"><img src="${url}" alt="${lbl}" loading="lazy"/><span>${lbl}</span></div>`;
+            }).join('');
+          }
+        }
+      }
+      const st = d8770.current_step || {};
+      document.getElementById('spStage').innerText = st.stage_title_tr || '—';
+      document.getElementById('spStep').innerText = `Adım ${st.step_index || 0}/${st.step_total || 6} (%${st.progress_pct || 0})`;
+      document.getElementById('spProgFill').style.width = `${st.progress_pct || 0}%`;
+      document.getElementById('spSite').innerText = st.site_domain || '—';
+      document.getElementById('spDetail').innerText = st.detail_tr || '—';
+      document.getElementById('spFeed').innerHTML = (d8770.recent_events || []).slice(0, 12).map(e => {
+        const tm = (e.ts_utc || '').split(' ')[1] || '';
+        return `<div class="sp-ev">
+          <span class="mono muted">${tm}</span>
+          <span class="mono" style="color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(e.site_domain)}</span>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><b>${esc(e.target)}</b> — ${esc(e.detail_tr)}</span>
+          <span class="mono muted" style="text-align:right;">${e.latency_ms != null ? e.latency_ms + 'ms' : ''}</span>
+        </div>`;
+      }).join('') || '<div class="muted">İlk adım bekleniyor...</div>';
+
+      if (d8770.last_completed && document.getElementById('spFollowCheck').checked && d8770.last_completed.id !== lastSpDone) {
+        lastSpDone = d8770.last_completed.id;
+        selUid = 'cosmos_' + d8770.last_completed.id;
+        if (DATA) renderCelList();
+      }
+    }
+  }
+  pollFleet();
+  setInterval(pollFleet, 2000);
 </script>
 </body>
 </html>

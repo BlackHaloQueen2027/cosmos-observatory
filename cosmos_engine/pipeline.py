@@ -13,6 +13,7 @@ from .exotic_detectors import (
     evaluate_exotic_hypotheses,
 )
 from .image_vision import analyze_multiband_images
+from .live_telemetry import AGENT_LIVE
 from .memory import REPORTS_DIR, init_db, upsert_target
 from .registry import upsert_live_cosmos_report
 from .missions import (
@@ -78,13 +79,61 @@ def analyze_cosmic_target(
     t0 = time.time()
     init_db()
     tkey = target_key or (f"tic_{tic_id}" if tic_id else f"sky_{ra:.4f}_{dec:.4f}")
+    sky_url = f"/api/sky-band?ra={ra:.5f}&dec={dec:.5f}&band=dss2"
+    arch_url = f"https://aladin.cds.unistra.fr/AladinLite/?target={ra:.5f}%20{dec:.5f}&fov=0.06"
+    AGENT_LIVE.begin_target(
+        target_id=tkey,
+        name=name,
+        ra=ra,
+        dec=dec,
+        sky_preview_url=sky_url,
+        archive_url=arch_url,
+    )
 
+    t1 = time.time()
     gaia = query_esa_gaia(ra, dec)
-    wise = query_nasa_irsa_wise(ra, dec)
-    heasarc = query_nasa_heasarc_high_energy(ra, dec)
-    mast = query_nasa_mast_missions(tic_id, ra, dec)
+    AGENT_LIVE.update_step(
+        1, 6,
+        "ESA Gaia DR3 / MAST Ayna",
+        "gea.esac.esa.int" if not gaia.get("mirror") else "mast.stsci.edu",
+        "Astrometri, RUWE & HR Diyagramı",
+        f"RUWE={gaia.get('ruwe')} · v_tan={gaia.get('v_tan_kms')} km/s · d={gaia.get('distance_pc')} pc",
+        latency_ms=(time.time() - t1) * 1000.0,
+    )
 
+    t2 = time.time()
+    wise = query_nasa_irsa_wise(ra, dec)
+    AGENT_LIVE.update_step(
+        2, 6,
+        "NASA IRSA AllWISE Kızılötesi",
+        "irsa.ipac.caltech.edu",
+        "Orta-IR Toz & Değişkenlik",
+        f"W1−W2={wise.get('w1_minus_w2')} · W1−W3={wise.get('w1_minus_w3')} · var={wise.get('var_flg') or '—'}",
+        latency_ms=(time.time() - t2) * 1000.0,
+    )
+
+    t3 = time.time()
+    heasarc = query_nasa_heasarc_high_energy(ra, dec)
+    AGENT_LIVE.update_step(
+        3, 6,
+        "NASA HEASARC X/Gama-Işını",
+        "heasarc.gsfc.nasa.gov",
+        "XMM · Swift · Fermi-LAT",
+        f"{heasarc.get('n_high_energy_matches', 0)} yüksek enerjili eşleşme",
+        latency_ms=(time.time() - t3) * 1000.0,
+    )
+
+    t4 = time.time()
+    mast = query_nasa_mast_missions(tic_id, ra, dec)
     lc_data = load_tess_lightcurve_for_anomaly(mast.get("latest_lc_url")) if mast.get("latest_lc_url") else {"available": False}
+    AGENT_LIVE.update_step(
+        4, 6,
+        "NASA MAST & TESS Zaman Serisi",
+        "mast.stsci.edu",
+        "Mikro-Merceklenme & Sönme",
+        f"{len(mast.get('tess_sectors') or [])} TESS sektörü · LC={'HAZIR' if lc_data.get('available') else 'yok'}",
+        latency_ms=(time.time() - t4) * 1000.0,
+    )
 
     if lc_data.get("available"):
         lensing = detect_upward_symmetric_lensing(lc_data["time"], lc_data["flux"])
@@ -105,7 +154,16 @@ def analyze_cosmic_target(
     score, pclass, hypotheses = evaluate_exotic_hypotheses(gaia, wise, heasarc, mast, lensing, ts_anom)
 
     # Real 4-band astronomical image computer-vision analysis (DSS2, 2MASS, AllWISE, GALEX)
+    t5 = time.time()
     vision = analyze_multiband_images(ra, dec)
+    AGENT_LIVE.update_step(
+        5, 6,
+        "CDS HiPS 4-Bant Bilgisayarlı Görü",
+        "alasky.cds.unistra.fr",
+        "DSS2 · 2MASS · AllWISE · GALEX CV",
+        f"{len(vision.get('vision_flags') or [])} görsel bayrak (+{vision.get('vision_score', 0)} puan)",
+        latency_ms=(time.time() - t5) * 1000.0,
+    )
     for vf in vision.get("vision_flags") or []:
         hypotheses.append(
             {
@@ -167,4 +225,19 @@ def analyze_cosmic_target(
     out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     upsert_target(report, str(out_path))
     upsert_live_cosmos_report(report, actor=actor)
+    AGENT_LIVE.update_step(
+        6, 6,
+        "Egzotik Hipotez Sentezi & Kayıt",
+        "cumulative_registry.json",
+        "SQLite + Kümülatif Katalog",
+        f"Sınıf: {pclass} · Puan: {score}/100 ({len(hypotheses)} hipotez)",
+        emit_event=False,
+    )
+    AGENT_LIVE.finish_target(
+        target_id=tkey,
+        name=name,
+        verdict_tr=pclass,
+        score_label=f"Egzotik {score}/100",
+        elapsed_sec=report["elapsed_sec"],
+    )
     return report

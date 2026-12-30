@@ -10,6 +10,7 @@ Detects directly from downloaded sky-plate pixel arrays:
 from __future__ import annotations
 
 import io
+import time
 from typing import Any
 
 import numpy as np
@@ -17,6 +18,7 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter, maximum_filter
 
 from .missions import fetch_multiband_sky_image
+from .registry import record_site_activity
 
 
 def _decode_gray(img_bytes: bytes) -> np.ndarray:
@@ -78,6 +80,7 @@ def _analyze_single_band(arr: np.ndarray) -> dict[str, Any]:
 
 def analyze_multiband_images(ra: float, dec: float) -> dict[str, Any]:
     """Download/cache 4-band sky images and run real pixel-level CV morphology & cross-band anomaly checks."""
+    t0_cv = time.time()
     bands = ("dss2", "2mass", "allwise", "galex")
     metrics: dict[str, Any] = {}
     for b in bands:
@@ -142,9 +145,24 @@ def analyze_multiband_images(ra: float, dec: float) -> dict[str, Any]:
                 }
             )
 
+    v_score = sum(f["points"] for f in flags)
+    try:
+        record_site_activity(
+            "CDS_HIPS_VISION",
+            f"RA {ra:.3f}°, Dec {dec:.3f}°",
+            "4-Bant Piksel CV (DSS2 · 2MASS · AllWISE · GALEX)",
+            f"e_max={max_ellip:.2f}, DSS2_SNR={opt.get('peak_snr',0)}, bayrak={len(flags)} (+{v_score})",
+            coords_or_query=f"RA {ra:.3f}°, Dec {dec:.3f}°",
+            score_or_prob=v_score,
+            latency_ms=(time.time() - t0_cv) * 1000.0,
+            status="AKTİF",
+            hit=len(flags) > 0,
+        )
+    except Exception:
+        pass
     return {
         "available": True,
         "bands": metrics,
         "vision_flags": flags,
-        "vision_score": sum(f["points"] for f in flags),
+        "vision_score": v_score,
     }

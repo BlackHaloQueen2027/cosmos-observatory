@@ -80,3 +80,11 @@ def test_webapp_live_activity_and_ui_endpoints():
     payload = r_live.json()
     assert payload["counts"]["papers_total"] >= 1000
     assert len(payload["site_telemetry"]) == 8
+
+    r_ag = client.get("/api/agent-live", headers={"Origin": "http://127.0.0.1:8765"})
+    assert r_ag.status_code == 200
+    assert r_ag.headers.get("access-control-allow-origin") == "*"
+    ag = r_ag.json()
+    assert ag["app_id"] == "cosmos_anomaly_engine"
+    assert ag["port"] == 8770
+    assert "recent_events" in ag and "current_target" in ag and "current_step" in ag

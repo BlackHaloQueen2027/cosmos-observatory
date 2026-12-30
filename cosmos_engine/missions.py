@@ -280,6 +280,7 @@ def query_nasa_heasarc_high_energy(ra: float, dec: float, radius_deg: float = 0.
         ("Fermi-LAT (Gama-Işını)", "fermilpsc", 0.08),
     ]
     any_ok = False
+    t0_h = time.time()
     for label, tbl, rad in catalogs:
         adql = (
             f"SELECT TOP 2 name, ra, dec FROM {tbl} "
@@ -300,6 +301,7 @@ def query_nasa_heasarc_high_energy(ra: float, dec: float, radius_deg: float = 0.
         except Exception:
             continue
 
+    ms_h = (time.time() - t0_h) * 1000.0
     res = {
         "available": any_ok,
         "found": len(hits) > 0,
@@ -308,6 +310,16 @@ def query_nasa_heasarc_high_energy(ra: float, dec: float, radius_deg: float = 0.
     }
     if any_ok:
         _cache_write(cpath, res)
+        record_site_activity(
+            "NASA_HEASARC",
+            f"RA {ra:.3f}°, Dec {dec:.3f}°",
+            "XMM-Newton · Swift XRT · Fermi-LAT (X/Gama)",
+            f"{len(hits)} yüksek enerjili eşleşme" if hits else "Bu konide X/Gama kaynağı yok.",
+            coords_or_query=f"RA {ra:.3f}°, Dec {dec:.3f}°",
+            latency_ms=ms_h,
+            status="AKTİF",
+            hit=len(hits) > 0,
+        )
     return res
 
 
@@ -331,10 +343,12 @@ def query_nasa_mast_missions(tic_id: int | None, ra: float, dec: float) -> dict[
         },
     }
     try:
+        t0_m = time.time()
         with httpx.Client(timeout=18.0, headers=HEADERS) as client:
             r = client.post(MAST_INVOKE_URL, data={"request": json.dumps(payload)})
             r.raise_for_status()
             rows = r.json().get("data") or []
+        ms_m = (time.time() - t0_m) * 1000.0
 
         lc_rows = [
             x for x in rows
@@ -360,6 +374,16 @@ def query_nasa_mast_missions(tic_id: int | None, ra: float, dec: float) -> dict[
             "other_missions": other_missions,
         }
         _cache_write(cpath, res)
+        record_site_activity(
+            "NASA_MAST",
+            f"TIC {tic_id}",
+            "TESS · HST · JWST · GALEX Arşiv Kapsamı",
+            f"{len(sectors)} TESS sektörü · Ek: {', '.join(other_missions[:4]) or 'yok'}",
+            coords_or_query=f"RA {ra:.3f}°, Dec {dec:.3f}°",
+            latency_ms=ms_m,
+            status="AKTİF",
+            hit=bool(sectors or other_missions),
+        )
         return res
     except Exception as exc:
         return {"available": False, "tess_sectors": [], "latest_lc_url": None, "other_missions": [], "error": str(exc)[:140]}

@@ -46,6 +46,7 @@ def build_static_catalog(seed_local: bool = False) -> Path:
         },
         "site_telemetry": reg.get("site_telemetry") or {},
         "activity_stream": (reg.get("activity_stream") or [])[:180],
+        "agent_live_snapshot": (reg.get("activity_stream") or [])[:25],
         "ai_evolution": reg.get("ai_evolution") or {"latest_report": {}, "history": []},
         "institution_counts": inst_sorted,
         "celestial_objects": celestial,

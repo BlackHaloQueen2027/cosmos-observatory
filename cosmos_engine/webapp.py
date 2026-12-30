@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
@@ -22,6 +23,7 @@ from .kaggle_bridge import (
     select_suspicious_queue,
 )
 from .live_discovery import discover_live_exotic_batch
+from .live_telemetry import AGENT_LIVE
 from .memory import PROJECT_ROOT, init_db, list_targets
 from .missions import fetch_multiband_sky_image
 from .pipeline import EXOTIC_CATALOG, TARGETS_DIR, analyze_cosmic_target
@@ -76,9 +78,18 @@ class ScanCoordinator:
                 self.done += 1
 
             # 2. Continuous Autonomous Multi-Satellite Sky Discovery Loop (Gaia + AllWISE + 4-Band Vision!)
+            AGENT_LIVE.set_scanner_state(running=True, mode="OTONOM_TARAMA", cycle=0, done=self.done, total=self.total)
             while not self.stop_flag:
                 self.cycle += 1
+                AGENT_LIVE.set_scanner_state(running=True, mode="OTONOM_TARAMA", cycle=self.cycle, done=0, total=8)
                 self.current = f"Yeni gökyüzü bölgesi taranıyor (Gaia + AllWISE, Tur #{self.cycle})..."
+                AGENT_LIVE.record_event(
+                    f"Gökyüzü Keşif Turu #{self.cycle}",
+                    "gea.esac.esa.int",
+                    "Yeni Dilim Seçimi",
+                    "ESA Gaia yüksek-RUWE/kaçak yıldız + NASA IRSA AllWISE aşırı IR keşfediliyor...",
+                    status="CANLI",
+                )
                 batch = discover_live_exotic_batch(limit=8)
                 self.total = len(batch)
                 self.done = 0
@@ -90,6 +101,7 @@ class ScanCoordinator:
                         self.done += 1
                         continue
                     self.current = item["name"]
+                    AGENT_LIVE.set_scanner_state(running=True, mode="OTONOM_TARAMA", cycle=self.cycle, done=self.done, total=self.total)
                     try:
                         analyze_cosmic_target(
                             name=item["name"],
@@ -101,6 +113,7 @@ class ScanCoordinator:
                     except Exception:
                         pass
                     self.done += 1
+                    AGENT_LIVE.set_scanner_state(running=True, mode="OTONOM_TARAMA", cycle=self.cycle, done=self.done, total=self.total)
                     time.sleep(0.5)
                 # Polite pause between autonomous discovery cycles
                 for _ in range(15):
@@ -110,6 +123,7 @@ class ScanCoordinator:
         finally:
             self.running = False
             self.current = ""
+            AGENT_LIVE.set_scanner_state(running=False, mode="BEKLEMEDE", cycle=self.cycle, done=self.done, total=self.total)
 
 
 coord = ScanCoordinator()
@@ -125,6 +139,22 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="Kozmik Anomali & Çoklu-Uydu Keşif Gözlemevi", version="1.1.0", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/api/agent-live")
+def api_agent_live() -> JSONResponse:
+    snap = AGENT_LIVE.snapshot()
+    snap["running"] = bool(coord.running or snap["running"])
+    snap["cycle"] = int(coord.cycle)
+    snap["done"] = int(coord.done)
+    snap["total"] = int(coord.total)
+    return JSONResponse(snap)
 
 
 @app.get("/health")
