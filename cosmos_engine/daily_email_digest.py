@@ -27,8 +27,10 @@ from typing import Any
 import httpx
 
 from .memory import PROJECT_ROOT, REPORTS_DIR
-from .missions import CDS_HIPS_URL, HEADERS
 from .registry import DATA_DIR, PAGES_BASE_URL, load_registry
+
+CDS_HIPS_URL = "https://alasky.cds.unistra.fr/hips-image-services/hips2fits"
+HEADERS = {"User-Agent": "Cosmos-MultiSatellite-Anomaly-Engine/1.0"}
 
 LEDGER_PATH = DATA_DIR / "emailed_findings.json"
 
