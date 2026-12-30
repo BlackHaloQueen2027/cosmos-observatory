@@ -110,3 +110,14 @@ def test_three_independent_online_sites_have_zero_localhost_links():
     for token in ("Canlı Ajan Sahnesi", "10 Maddelik Çürütme", "Zaman-Tersinir", "exoplanet_data.json", "superluminal_data.json"):
         assert token in hub_html, f"Missing unified single-site token: {token}"
 
+
+def test_daily_email_digest_builds_verified_html_without_localhost():
+    from cosmos_engine.daily_email_digest import build_daily_digest
+
+    digest = build_daily_digest(fetch_images=False)
+    assert digest["total_high_confidence"] >= 1
+    assert "Neden Kesin / Yüksek Güvenilirlikli?" in digest["html_body"]
+    assert "127.0.0.1" not in digest["html_body"]
+    assert "https://blackhaloqueen2027.github.io/cosmos-observatory/" in digest["html_body"]
+
+

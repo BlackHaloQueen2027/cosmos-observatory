@@ -1,0 +1,68 @@
+name: Daily High-Confidence Discovery Email (21:00 TRT)
+
+on:
+  schedule:
+    # Every evening at 21:00 Turkey Time (18:00 UTC) — runs 7/24 even when PC is off!
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Test modu (e-posta atmadan yalnızca HTML önizleme oluştur)"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+concurrency:
+  group: cosmos-daily-email
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  send_daily_digest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install --quiet httpx
+
+      - name: Build & Send Daily High-Confidence Email (with Inline Star Photos)
+        env:
+          PYTHONPATH: .
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
+          REPORT_TO_EMAIL: ${{ secrets.REPORT_TO_EMAIL }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.gmail.com' }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '465' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            python -m cosmos_engine.daily_email_digest --dry-run
+          else
+            python -m cosmos_engine.daily_email_digest
+          fi
+
+      - name: Upload HTML Email Preview Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-email-preview
+          path: reports/daily_email_preview.html
+          if-no-files-found: ignore
+
+      - name: Record sent findings ledger
+        run: |
+          git config user.name "cosmos-observatory-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/emailed_findings.json || true
+          git diff --staged --quiet || (git commit -m "Update emailed high-confidence findings ledger [skip ci]" && git pull --rebase origin main && git push)
