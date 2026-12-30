@@ -3,260 +3,129 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Birleşik Gözlemevi — Canlı AI İzleyici, Ötegezegen, Süperlüminal &amp; 1.000+ Makale</title>
+  <title>Site 2 · Birleşik Çoklu-Uydu &amp; 3-Site İş Akışı Merkezi (7/24 Online)</title>
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
     :root {
-      --paper: #f6f4ef;
-      --sheet: #ffffff;
-      --soft: #faf9f5;
-      --ink: #161614;
-      --mid: #4a4944;
-      --muted: #76746d;
-      --rule: #dedad0;
-      --rule2: #c6c1b4;
-      --navy: #1d3557;
-      --pass: #1c6b48;
-      --pass-bg: #edf7f1;
-      --warn: #8f5512;
-      --warn-bg: #fdf6e9;
-      --fail: #9e2a2b;
-      --fail-bg: #fceded;
-      --serif: Georgia, "Times New Roman", serif;
-      --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
-      --mono: Consolas, "SFMono-Regular", Menlo, monospace;
+      --paper:#f6f4ef; --sheet:#fff; --soft:#faf9f5; --ink:#161614; --mid:#4a4944; --muted:#76746d;
+      --rule:#dedad0; --rule2:#c6c1b4; --navy:#1d3557;
+      --pass:#1c6b48; --pass-bg:#edf7f1; --warn:#8f5512; --warn-bg:#fdf6e9; --fail:#9e2a2b; --fail-bg:#fceded;
+      --serif:Georgia,"Times New Roman",serif; --sans:"Segoe UI",-apple-system,BlinkMacSystemFont,sans-serif; --mono:Consolas,Menlo,monospace;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: var(--sans);
-      font-size: 13.5px;
-      line-height: 1.5;
-    }
-    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-    .muted { color: var(--muted); }
-    a { color: var(--navy); text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13.5px;line-height:1.5}
+    .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+    .muted{color:var(--muted)}
+    a{color:var(--navy);text-decoration:none} a:hover{text-decoration:underline}
 
-    /* Cross-Observatory Top Rail */
-    .rail {
-      background: #161614;
-      color: #e6e2d8;
-      font-family: var(--mono);
-      font-size: 11px;
-      padding: 6px 26px;
-    }
-    .rail-in {
-      max-width: 1440px; margin: 0 auto;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-    }
-    .rail a { color: #d8d3c5; padding: 2px 6px; border-radius: 2px; }
-    .rail a:hover, .rail a.here { color: #fff; background: rgba(255,255,255,0.14); text-decoration: none; }
+    .rail{background:#161614;color:#e6e2d8;font-family:var(--mono);font-size:11px;padding:7px 24px}
+    .rail-in{max-width:1440px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+    .rail a{color:#d8d3c5;padding:3px 8px;border-radius:2px}
+    .rail a:hover,.rail a.here{color:#fff;background:rgba(255,255,255,0.16);text-decoration:none}
 
-    /* Masthead */
-    .masthead { background: var(--sheet); border-bottom: 1px solid var(--rule); padding: 18px 26px; }
-    .mh-in {
-      max-width: 1440px; margin: 0 auto;
-      display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;
-    }
-    .kicker {
-      font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.11em;
-      text-transform: uppercase; color: var(--muted); margin-bottom: 3px;
-    }
-    h1 { font-family: var(--serif); font-size: 25px; font-weight: 400; margin: 0; letter-spacing: -0.01em; }
-    .sub { color: var(--mid); font-size: 13px; margin: 3px 0 0; }
-    .kpi-strip { display: flex; gap: 18px; flex-wrap: wrap; }
-    .kpi { border-left: 2px solid var(--rule2); padding-left: 11px; }
-    .kpi .v { font-family: var(--mono); font-size: 19px; font-weight: 700; color: var(--navy); line-height: 1.1; }
-    .kpi .k { font-family: var(--mono); font-size: 10px; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+    .ticker{background:#eef2f7;border-bottom:1px solid #cbd5e1;padding:7px 24px;font-size:12px;color:var(--navy)}
+    .ticker-in{max-width:1440px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pass);margin-right:6px}
+    .pulse.wait{background:var(--warn)}
 
-    /* Live AI Ticker Strip */
-    .ticker {
-      background: #eef2f7; border-bottom: 1px solid #cbd5e1; padding: 8px 26px;
-      font-size: 12px; color: var(--navy);
-    }
-    .ticker-in {
-      max-width: 1440px; margin: 0 auto;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-    }
-    .pulse {
-      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-      background: var(--pass); margin-right: 7px;
-    }
-    .pulse.wait { background: var(--warn); }
+    .masthead{background:var(--sheet);border-bottom:1px solid var(--rule);padding:16px 24px}
+    .mh-in{max-width:1440px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px}
+    .kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:0.11em;text-transform:uppercase;color:var(--muted)}
+    h1{font-family:var(--serif);font-size:24px;font-weight:400;margin:2px 0}
+    .sub{color:var(--mid);font-size:12.5px;margin:2px 0 0}
+    .kpi-strip{display:flex;gap:16px;flex-wrap:wrap}
+    .kpi{border-left:2px solid var(--rule2);padding-left:10px}
+    .kpi .v{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--navy);line-height:1.1}
+    .kpi .k{font-family:var(--mono);font-size:10px;text-transform:uppercase;color:var(--muted)}
 
-    /* Navigation Tabs */
-    .nav { background: var(--soft); border-bottom: 1px solid var(--rule); padding: 0 26px; }
-    .nav-in { max-width: 1440px; margin: 0 auto; display: flex; gap: 2px; flex-wrap: wrap; }
-    .ntab {
-      padding: 11px 16px; font-size: 13px; color: var(--mid); cursor: pointer;
-      border-bottom: 2px solid transparent; user-select: none;
-    }
-    .ntab:hover { color: var(--ink); }
-    .ntab.active { color: var(--navy); font-weight: 600; background: var(--sheet); border-bottom-color: var(--navy); }
+    .nav{background:var(--soft);border-bottom:1px solid var(--rule);padding:0 24px}
+    .nav-in{max-width:1440px;margin:0 auto;display:flex;gap:2px;flex-wrap:wrap}
+    .ntab{padding:10px 15px;font-size:13px;color:var(--mid);cursor:pointer;border-bottom:2px solid transparent;user-select:none}
+    .ntab.active{color:var(--navy);font-weight:600;background:var(--sheet);border-bottom-color:var(--navy)}
 
-    /* Main Layout */
-    main { max-width: 1440px; margin: 20px auto 52px; padding: 0 26px; }
-    @media (max-width: 960px) {
-      .masthead, .nav, main, .ticker, .rail { padding-left: 14px; padding-right: 14px; }
-    }
-    .view { display: none; }
-    .view.active { display: block; }
+    main{max-width:1440px;margin:18px auto 48px;padding:0 24px}
+    @media(max-width:960px){.rail,.ticker,.masthead,.nav,main{padding-left:12px;padding-right:12px}}
+    .view{display:none} .view.active{display:block}
+    .panel{background:var(--sheet);border:1px solid var(--rule);border-radius:3px}
+    .phead{padding:10px 14px;border-bottom:1px solid var(--rule);background:var(--soft);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .ptitle{font-family:var(--mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--mid);font-weight:600}
+    .sec-h{font-family:var(--serif);font-size:18px;font-weight:400;margin:20px 0 9px;padding-bottom:4px;border-bottom:1px solid var(--rule)}
 
-    .panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; }
-    .phead {
-      padding: 10px 15px; border-bottom: 1px solid var(--rule); background: var(--soft);
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-    }
-    .ptitle {
-      font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em;
-      text-transform: uppercase; color: var(--mid); font-weight: 600;
-    }
-    .sec-h {
-      font-family: var(--serif); font-size: 18px; font-weight: 400;
-      margin: 22px 0 10px; padding-bottom: 5px; border-bottom: 1px solid var(--rule);
-    }
+    .fleet-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+    @media(max-width:1100px){.fleet-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:640px){.fleet-grid{grid-template-columns:1fr}}
+    .fcard{background:var(--sheet);border:1px solid var(--rule2);border-radius:3px;padding:12px 13px;display:flex;flex-direction:column;gap:6px}
+    .fcard-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+    .prog-bg{height:6px;background:#e8e4da;border-radius:3px;overflow:hidden}
+    .prog-fill{height:100%;background:var(--navy);transition:width 0.25s}
 
-    /* Controls */
-    button {
-      font-family: var(--sans); font-size: 12.5px; font-weight: 500; padding: 6px 12px;
-      border: 1px solid var(--rule2); border-radius: 3px; background: var(--sheet); color: var(--ink); cursor: pointer;
-    }
-    button:hover { background: var(--soft); border-color: var(--mid); }
-    button.primary { background: var(--navy); border-color: var(--navy); color: #fff; }
-    button.primary:hover { background: #162944; }
-    input, select {
-      font-family: var(--sans); font-size: 12.5px; padding: 6px 10px;
-      border: 1px solid var(--rule2); border-radius: 3px; background: var(--soft); color: var(--ink);
-    }
-    input:focus, select:focus { outline: none; border-color: var(--navy); background: var(--sheet); }
+    .spotlight{display:grid;grid-template-columns:340px 1fr;gap:16px;background:var(--sheet);border:1px solid var(--rule2);padding:13px 15px;margin-bottom:18px}
+    @media(max-width:960px){.spotlight{grid-template-columns:1fr}}
+    .sp-bands{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+    .sp-bands img,.sp-bands canvas{width:100%;aspect-ratio:1/1;object-fit:cover;background:#141413;border:1px solid var(--ink);display:block}
+    .sp-b span{display:block;font-family:var(--mono);font-size:9.5px;color:var(--muted);text-align:center;margin-top:2px}
+    .flow-diagram{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 14px;background:var(--soft);border:1px solid var(--rule);margin-bottom:14px;font-size:12px}
+    .flow-node{padding:5px 10px;background:var(--sheet);border:1px solid var(--rule2);border-radius:3px;font-weight:600}
 
-    /* Site Telemetry Cards Grid */
-    .site-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px;
-    }
-    @media (max-width: 1120px) { .site-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 640px) { .site-grid { grid-template-columns: 1fr; } }
-    .scard {
-      background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 13px 14px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
-    }
-    .scard-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .scard-name { font-weight: 600; font-size: 13.5px; }
-    .scard-dom { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
-    .scard-missions { font-size: 11.5px; color: var(--mid); }
-    .scard-now {
-      border-top: 1px dashed var(--rule); padding-top: 7px; margin-top: 4px;
-      font-size: 12px; color: var(--ink);
-    }
+    .site-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:18px}
+    @media(max-width:1100px){.site-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:640px){.site-grid{grid-template-columns:1fr}}
+    .scard{background:var(--sheet);border:1px solid var(--rule);padding:12px 13px;display:flex;flex-direction:column;justify-content:space-between;gap:5px}
 
-    /* Badges */
-    .badge {
-      display: inline-block; font-family: var(--mono); font-size: 10px; font-weight: 600;
-      padding: 2px 6px; border-radius: 2px; border: 1px solid var(--rule2); background: var(--soft); color: var(--mid);
-      white-space: nowrap;
-    }
-    .b-ok, .b-AKTİF, .b-STRONG_PLANET_CANDIDATE, .b-AI_HIGH_PROB_PC, .b-STANDARD_BASELINE {
-      color: var(--pass); background: var(--pass-bg); border-color: #b7dcc8;
-    }
-    .b-warn, .b-YEDEK_AYNA, .b-RULE_BREAKER_CANDIDATE, .b-AMBIGUOUS_CANDIDATE, .b-BEKLEMEDE {
-      color: var(--warn); background: var(--warn-bg); border-color: #ebd0a7;
-    }
-    .b-fail, .b-EXOTIC_HIGH_PRIORITY, .b-REFUTED_ECLIPSING_BINARY, .b-REFUTED_DATA_ARTIFACT {
-      color: var(--fail); background: var(--fail-bg); border-color: #e4b7b7;
-    }
+    .badge{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:600;padding:2px 6px;border-radius:2px;border:1px solid var(--rule2);background:var(--soft);color:var(--mid);white-space:nowrap}
+    .b-ok,.b-AKTİF,.b-RUNNING,.b-STRONG_PLANET_CANDIDATE,.b-AI_HIGH_PROB_PC,.b-TAMAMLANDI{color:var(--pass);background:var(--pass-bg);border-color:#b7dcc8}
+    .b-warn,.b-YEDEK_AYNA,.b-KUYRUKTA,.b-BEKLEMEDE,.b-RULE_BREAKER_CANDIDATE,.b-AMBIGUOUS_CANDIDATE{color:var(--warn);background:var(--warn-bg);border-color:#ebd0a7}
+    .b-fail,.b-EXOTIC_HIGH_PRIORITY,.b-REFUTED_ECLIPSING_BINARY,.b-REFUTED_DATA_ARTIFACT{color:var(--fail);background:var(--fail-bg);border-color:#e4b7b7}
 
-    /* Chips / Filter Bar */
-    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-    .chip {
-      padding: 5px 10px; font-size: 12px; border: 1px solid var(--rule2); border-radius: 2px;
-      background: var(--sheet); color: var(--mid); cursor: pointer;
-    }
-    .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:12px}
+    .chip{padding:4px 9px;font-size:12px;border:1px solid var(--rule2);border-radius:2px;background:var(--sheet);color:var(--mid);cursor:pointer}
+    .chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+    input,select,button{font-family:var(--sans);font-size:12.5px;padding:6px 10px;border:1px solid var(--rule2);border-radius:3px;background:var(--sheet);color:var(--ink)}
+    button{cursor:pointer} button:hover{background:var(--soft)}
 
-    /* Master-Detail Catalog */
-    .master-detail { display: grid; grid-template-columns: 400px 1fr; gap: 20px; align-items: start; }
-    @media (max-width: 1024px) { .master-detail { grid-template-columns: 1fr; } }
-    .clist { max-height: 680px; overflow-y: auto; }
-    .crow { padding: 11px 14px; border-bottom: 1px solid var(--rule); cursor: pointer; }
-    .crow:hover { background: var(--soft); }
-    .crow.sel { background: #eef2f7; border-left: 3px solid var(--navy); padding-left: 11px; }
-    .dossier { background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 22px 26px; }
-    .dhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--rule); padding-bottom: 14px; flex-wrap: wrap; }
-    .dtitle { font-family: var(--serif); font-size: 22px; font-weight: 400; margin: 0; }
-
-    .bands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
-    @media (max-width: 720px) { .bands { grid-template-columns: repeat(2, 1fr); } }
-    .bcard { border: 1px solid var(--rule); background: var(--soft); padding: 5px; }
-    .bcard-wrap { position: relative; aspect-ratio: 1/1; background: #141413; border: 1px solid var(--ink); overflow: hidden; }
-    .bcard-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .bcard-wrap svg { position: absolute; inset: 0; pointer-events: none; }
-    .bcap { font-family: var(--mono); font-size: 10px; color: var(--mid); text-align: center; margin-top: 4px; }
-
-    .hyp { border-left: 3px solid var(--fail); background: var(--soft); padding: 9px 13px; margin-bottom: 8px; font-size: 13px; }
-    .hyp.med { border-left-color: var(--warn); }
-    .links { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
-    .alink {
-      font-size: 12px; padding: 5px 10px; border: 1px solid var(--rule2); border-radius: 3px;
-      background: var(--sheet); color: var(--navy);
-    }
-    .alink:hover { background: #eef2f7; border-color: var(--navy); text-decoration: none; }
-
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th {
-      font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em;
-      color: var(--muted); text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--ink); background: var(--soft);
-    }
-    td { padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
-    .pager { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--soft); border-top: 1px solid var(--rule); font-size: 12px; }
-    .dual-plots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
-    @media (max-width: 900px) { .dual-plots { grid-template-columns: 1fr; } }
-    .plot-box { border: 1px solid var(--rule); background: #fff; min-height: 320px; padding: 4px; }
-    .local-only { display: none; }
-    .hidden { display: none; }
-
-    /* Unified 3-App Live Agent Monitor + 4-Band Spotlight */
-    .fleet-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px;
-    }
-    @media (max-width: 1120px) { .fleet-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 640px) { .fleet-grid { grid-template-columns: 1fr; } }
-    .fcard {
-      background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: 3px; padding: 11px 13px;
-      display: flex; flex-direction: column; gap: 6px;
-    }
-    .fcard-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .fcard-prog-bg { height: 6px; background: #e8e4da; border-radius: 3px; overflow: hidden; }
-    .fcard-prog-fill { height: 100%; background: var(--navy); transition: width 0.25s; }
-    .fcard-body { display: flex; gap: 9px; align-items: center; }
-    .fcard-thumb { width: 48px; height: 48px; object-fit: cover; background: #141413; border: 1px solid var(--ink); flex-shrink: 0; }
-    .spotlight {
-      background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: 3px;
-      padding: 13px 15px; margin-bottom: 18px;
-      display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start;
-    }
-    @media (max-width: 960px) { .spotlight { grid-template-columns: 1fr; } }
-    .sp-bands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .sp-b img { width: 100%; aspect-ratio: 1/1; object-fit: cover; background: #141413; border: 1px solid var(--ink); display: block; }
-    .sp-b span { display: block; font-family: var(--mono); font-size: 9.5px; color: var(--muted); text-align: center; margin-top: 2px; }
-    .sp-ev {
-      display: grid; grid-template-columns: 64px 140px 1fr 56px; gap: 8px;
-      padding: 4px 0; border-bottom: 1px dashed var(--rule); font-size: 11.5px; align-items: baseline;
-    }
+    .md{display:grid;grid-template-columns:380px 1fr;gap:18px;align-items:start}
+    @media(max-width:1024px){.md{grid-template-columns:1fr}}
+    .clist{max-height:660px;overflow-y:auto}
+    .crow{padding:10px 13px;border-bottom:1px solid var(--rule);cursor:pointer}
+    .crow:hover{background:var(--soft)} .crow.sel{background:#eef2f7;border-left:3px solid var(--navy);padding-left:10px}
+    .dossier{background:var(--sheet);border:1px solid var(--rule);padding:20px 24px}
+    .bands{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+    @media(max-width:720px){.bands{grid-template-columns:repeat(2,1fr)}}
+    .bcard{border:1px solid var(--rule);background:var(--soft);padding:5px}
+    .bcard img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#141413;border:1px solid var(--ink)}
+    .bcap{font-family:var(--mono);font-size:10px;color:var(--mid);text-align:center;margin-top:3px}
+    .hyp{border-left:3px solid var(--fail);background:var(--soft);padding:8px 12px;margin-bottom:7px;font-size:12.5px}
+    .hyp.med{border-left-color:var(--warn)}
+    .alink{display:inline-block;font-size:12px;padding:4px 9px;border:1px solid var(--rule2);border-radius:3px;background:var(--sheet);color:var(--navy);margin:2px 4px 2px 0}
+    table{width:100%;border-collapse:collapse;font-size:12.5px}
+    th{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;color:var(--muted);text-align:left;padding:7px 9px;border-bottom:1px solid var(--ink);background:var(--soft)}
+    td{padding:7px 9px;border-bottom:1px solid var(--rule);vertical-align:top}
+    .dual-plots{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+    @media(max-width:900px){.dual-plots{grid-template-columns:1fr}}
+    .plot-box{border:1px solid var(--rule);background:#fff;min-height:310px;padding:4px}
+    .pager{display:flex;justify-content:space-between;align-items:center;padding:9px 13px;background:var(--soft);border-top:1px solid var(--rule);font-size:12px}
   </style>
 </head>
 <body>
   <div class="rail">
     <div class="rail-in">
-      <span>BİRLEŞİK UZAY GÖZLEMEVİ AĞI · 7/24 KAGGLE ↔ GITHUB RELAY</span>
+      <span>7/24 ONLINE UZAY GÖZLEMEVİ AĞI · SITE 1 ➔ SITE 2 ➔ SITE 3 ➔ KAGGLE AI</span>
       <div>
-        <a href="http://127.0.0.1:8765/" target="_blank">8765 · TESS 10'lu Çürütme</a>
-        <a href="http://127.0.0.1:8770/" class="here">8770 · Çoklu-Uydu &amp; AI İzleyici</a>
-        <a href="http://127.0.0.1:8775/" target="_blank">8775 · Süperlüminal Laboratuvar</a>
-        <a href="https://blackhaloqueen2027.github.io/cosmos-observatory/" target="_blank">7/24 Bulut Web ↗</a>
-        <a href="https://www.kaggle.com/code/ecesuaslan/cosmos-evolving-ai-v2" target="_blank">Kaggle Maraton ↗</a>
+        <a href="./exoplanet/">Site 1 · TESS Ötegezegen &amp; 10'lu Çürütme</a>
+        <a href="./" class="here">Site 2 · Çoklu-Uydu &amp; İş Akışı Merkezi</a>
+        <a href="./superluminal/">Site 3 · Süperlüminal &amp; Çift-Görüntü Lab</a>
+        <a href="https://www.kaggle.com/code/ecesuaslan/cosmos-evolving-ai-v2" target="_blank">Kaggle AI ↗</a>
+        <a href="https://github.com/BlackHaloQueen2027/cosmos-observatory/actions" target="_blank">Bulut Akışı ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticker">
+    <div class="ticker-in">
+      <div class="mono"><span id="ghDot" class="pulse"></span><span id="tickerText">7/24 online bulut iş akışı kontrol ediliyor...</span></div>
+      <div class="mono" style="display:flex;gap:10px;align-items:center;">
+        <span id="countdownLbl">Sonraki otomatik tur: —</span>
+        <button id="btnPause" onclick="obsRun=!obsRun;this.innerText=obsRun?'Canlı Gözlemi Duraklat':'Canlı Gözlemi Başlat'" style="padding:2px 8px;font-size:11px;">Canlı Gözlemi Duraklat</button>
       </div>
     </div>
   </div>
@@ -264,250 +133,137 @@
   <header class="masthead">
     <div class="mh-in">
       <div>
-        <div class="kicker">TESS · ESA Gaia · NASA AllWISE/NEOWISE · HEASARC (XMM/Swift/Fermi) · CDS HiPS · arXiv &amp; OpenAlex</div>
-        <h1>Birleşik Ötegezegen, Süperlüminal ve Egzotik Gök Cismi Gözlemevi</h1>
-        <p class="sub" id="updatedSub">Yükleniyor — gerçek uydu arşivleri ve canlı yapay zekâ inceleme akışı hazırlanıyor...</p>
+        <div class="kicker">Site 2 / 3 · TESS · ESA Gaia · NASA AllWISE/NEOWISE · HEASARC · CDS HiPS · 7/24 Kaggle ↔ GitHub</div>
+        <h1>Birleşik Çoklu-Uydu Anomali ve 3-Site İş Akışı Merkezi</h1>
+        <p class="sub" id="updatedSub">Yükleniyor — 3 bağımsız online gözlemevi birbirine bağlı sürekli iş akışıyla çalışır.</p>
       </div>
       <div class="kpi-strip">
-        <div class="kpi"><div class="v" id="kCel">—</div><div class="k">Gök Cismi &amp; Anomali</div></div>
-        <div class="kpi"><div class="v" id="kSL">—</div><div class="k">Süperlüminal / Jet</div></div>
+        <div class="kpi"><div class="v" id="kCel">—</div><div class="k">Gök Cismi</div></div>
+        <div class="kpi"><div class="v" id="kSL">—</div><div class="k">Süperlüminal</div></div>
         <div class="kpi"><div class="v" id="kExo">—</div><div class="k">Gezegen Adayı</div></div>
-        <div class="kpi"><div class="v" id="kPap">—</div><div class="k">Doğrulanmış Makale</div></div>
-        <div class="kpi"><div class="v" id="kAuc">—</div><div class="k">AI ROC-AUC</div></div>
+        <div class="kpi"><div class="v" id="kPap">—</div><div class="k">Makale</div></div>
+        <div class="kpi"><div class="v" id="kHandoff">—</div><div class="k">Aktarım</div></div>
       </div>
     </div>
   </header>
 
-  <div class="ticker">
-    <div class="ticker-in">
-      <div><span id="liveDot" class="pulse"></span><span id="tickerText" class="mono">Canlı AI telemetrisi okunuyor...</span></div>
-      <div id="localControls" class="local-only" style="gap:6px; align-items:center; flex-wrap:wrap;">
-        <button onclick="pushKaggleLocal('cpu')">Kaggle CPU Gönder</button>
-        <button onclick="checkKaggleLocal()">Durum</button>
-        <button onclick="pullKaggleLocal()">Sonuç Çek</button>
-      </div>
-    </div>
-  </div>
-
   <nav class="nav">
     <div class="nav-in">
-      <div class="ntab active" data-v="live" onclick="switchTab('live')">1. Canlı AI İzleyici (Hangi Sitede Neyi İnceliyor?)</div>
-      <div class="ntab" data-v="cosmos" onclick="switchTab('cosmos')">2. Gök Cismi, Süperlüminal &amp; Anomali Kataloğu</div>
-      <div class="ntab" data-v="exo" onclick="switchTab('exo')">3. Ötegezegen Avı &amp; 10'lu Çürütme</div>
-      <div class="ntab" data-v="lit" onclick="switchTab('lit')">4. 1.000+ Akademik Literatür (MIT/ESA/NASA/CAS)</div>
-      <div class="ntab" data-v="cloud" onclick="switchTab('cloud')">5. 7/24 Kaggle ↔ GitHub Otomasyon &amp; AI Evrimi</div>
+      <div class="ntab active" data-v="live" onclick="switchTab('live')">1. Canlı 3-Site İş Akışı &amp; Ajan İzleyici</div>
+      <div class="ntab" data-v="cosmos" onclick="switchTab('cosmos')">2. Gök Cismi &amp; Anomali Kataloğu</div>
+      <div class="ntab" data-v="exo" onclick="switchTab('exo')">3. Ötegezegen Özet Tablosu</div>
+      <div class="ntab" data-v="lit" onclick="switchTab('lit')">4. 1.000+ Akademik Literatür</div>
+      <div class="ntab" data-v="cloud" onclick="switchTab('cloud')">5. Kaggle ↔ GitHub Otomasyon &amp; AI Evrimi</div>
     </div>
   </nav>
 
   <main>
-    <!-- TAB 1: LIVE AI SITE & TARGET INSPECTOR -->
+    <!-- TAB 1: LIVE 3-SITE ONLINE WORKFLOW -->
     <section id="view-live" class="view active">
-      <div class="bar" style="justify-content:space-between; margin-bottom:8px;">
-        <div>
-          <h2 class="sec-h" style="margin:0; border:none;">3 Yerel Gözlemevi + Kaggle Bulut — Canlı Ajan Filosu</h2>
-          <div class="muted" style="font-size:12px;">Her 2 saniyede bir 8765, 8770 ve 8775 ajanlarının o an hangi sitede, hangi gök cismini incelediğini canlı yoklar.</div>
-        </div>
-        <label style="font-size:12px; display:flex; align-items:center; gap:6px; cursor:pointer;">
-          <input type="checkbox" id="spFollowCheck" /> Tamamlanan cismi katalogda otomatik aç
-        </label>
+      <div class="flow-diagram">
+        <a class="flow-node" href="./exoplanet/">Site 1 · TESS 10'lu Çürütme</a>
+        <span class="mono">➔ (<b id="q12Cnt">0</b> kuyrukta) ➔</span>
+        <span class="flow-node" style="border-color:var(--navy);color:var(--navy);">Site 2 · Çoklu-Uydu &amp; 4-Bant CV</span>
+        <span class="mono">➔ (<b id="q23Cnt">0</b> kuyrukta) ➔</span>
+        <a class="flow-node" href="./superluminal/">Site 3 · Süperlüminal &amp; İkiz Lab</a>
+        <span class="mono">➔ (<b id="fbCnt">0</b> geri besleme) ➔ Site 1 &amp; Kaggle AI</span>
       </div>
+
       <div id="fleetGrid" class="fleet-grid"></div>
 
       <div class="spotlight">
         <div>
-          <div class="ptitle" style="margin-bottom:6px;">8770 Canlı 4-Bant Mikroskop</div>
-          <div id="spTitle" style="font-weight:700; font-size:14px;">Bekleniyor...</div>
-          <div id="spCoords" class="mono muted" style="font-size:11px; margin-bottom:8px;">—</div>
-          <div id="spBands" class="sp-bands"></div>
+          <div class="ptitle" style="margin-bottom:5px;">Canlı Tarayıcı 4-Bant Mikroskobu (CDS HiPS2FITS)</div>
+          <div id="spTitle" style="font-weight:700;font-size:13.5px;">Yükleniyor...</div>
+          <div id="spCoords" class="mono muted" style="font-size:11px;margin-bottom:7px;">—</div>
+          <div class="sp-bands">
+            <div class="sp-b"><canvas id="cvDss" width="96" height="96"></canvas><span>DSS2 Optik</span></div>
+            <div class="sp-b"><img id="im2mass" alt="2MASS" /><span>2MASS NIR</span></div>
+            <div class="sp-b"><img id="imWise" alt="WISE" /><span>AllWISE MIR</span></div>
+            <div class="sp-b"><img id="imGalex" alt="GALEX" /><span>GALEX UV</span></div>
+          </div>
+          <div id="spPx" class="mono" style="font-size:10.5px;color:var(--navy);margin-top:6px;">Piksel analizi bekleniyor...</div>
         </div>
         <div>
-          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
-            <span id="spStage" style="font-weight:600; font-size:13px;">—</span>
-            <span id="spStep" class="mono" style="font-size:11px; color:var(--navy);">0/6</span>
+          <div class="ptitle" style="margin-bottom:5px;">Son Siteler Arası Aktarımlar (Canlı Kuyruk)</div>
+          <div style="overflow-x:auto;max-height:190px;overflow-y:auto;">
+            <table>
+              <thead><tr><th>Zaman</th><th>Yön</th><th>Hedef</th><th>Ölçüm</th><th>Neden / Geri Besleme</th></tr></thead>
+              <tbody id="handoffBody"></tbody>
+            </table>
           </div>
-          <div class="fcard-prog-bg" style="margin:6px 0;"><div id="spProgFill" class="fcard-prog-fill" style="width:0%"></div></div>
-          <div class="mono" style="font-size:11px; color:var(--mid); margin-bottom:8px;">
-            Site: <b id="spSite">—</b> · <span id="spDetail">—</span>
-          </div>
-          <div class="mono muted" style="font-size:10px; text-transform:uppercase; margin-bottom:3px;">Anlık Alt-Adım Akışı</div>
-          <div id="spFeed" style="max-height:132px; overflow-y:auto;"></div>
         </div>
       </div>
 
-      <div class="bar" style="justify-content:space-between;">
-        <div>
-          <h2 class="sec-h" style="margin:0; border:none;">Bağlı 8 Uzay Arşivi ve Yapay Zekâ Durum Kartları</h2>
-          <div class="muted" style="font-size:12px;">Her kart yapay zekânın en son hangi sitede, hangi gök cismini / gökyüzü dilimini ve hangi fiziksel testi incelediğini canlı gösterir.</div>
-        </div>
-        <button onclick="loadData()">Şimdi Yenile</button>
-      </div>
+      <h2 class="sec-h">Bağlı 8 Uzay Arşivi Durum Kartları</h2>
       <div id="siteGrid" class="site-grid"></div>
 
       <div class="panel">
         <div class="phead">
-          <span class="ptitle">Canlı AI İnceleme Günlüğü (Kronolojik)</span>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <select id="actSiteFilter" onchange="renderActivity()">
-              <option value="ALL">Tüm Siteler</option>
-              <option value="NASA_MAST">NASA MAST</option>
-              <option value="ESA_GAIA">ESA Gaia</option>
-              <option value="NASA_IRSA">NASA IRSA (AllWISE)</option>
-              <option value="NASA_HEASARC">NASA HEASARC (X/Gama)</option>
-              <option value="NASA_EXOFOP">NASA ExoFOP</option>
-              <option value="CDS_HIPS_VISION">CDS HiPS (4-Bant CV)</option>
-              <option value="ARXIV_OPENALEX">arXiv &amp; OpenAlex</option>
-              <option value="KAGGLE_CLOUD">Kaggle ↔ GitHub Bulut</option>
-            </select>
-            <select id="actActorFilter" onchange="renderActivity()">
-              <option value="ALL">Tüm AI Aktörleri</option>
-              <option value="Yerel AI">Yerel AI</option>
-              <option value="Kaggle Bulut AI">Kaggle Bulut AI</option>
-              <option value="GitHub Relay AI">GitHub Relay AI</option>
-            </select>
-          </div>
+          <span class="ptitle">Canlı Bulut AI İnceleme Günlüğü</span>
+          <select id="actSiteFilter" onchange="renderActivity()">
+            <option value="ALL">Tüm Siteler</option>
+            <option value="NASA_MAST">NASA MAST</option>
+            <option value="ESA_GAIA">ESA Gaia</option>
+            <option value="NASA_IRSA">NASA IRSA</option>
+            <option value="NASA_HEASARC">NASA HEASARC</option>
+            <option value="NASA_EXOFOP">NASA ExoFOP</option>
+            <option value="CDS_HIPS_VISION">CDS HiPS (4-Bant CV)</option>
+            <option value="ARXIV_OPENALEX">arXiv &amp; OpenAlex</option>
+            <option value="KAGGLE_CLOUD">Kaggle Bulut</option>
+          </select>
         </div>
         <div style="overflow-x:auto;">
           <table>
-            <thead>
-              <tr>
-                <th style="width:145px;">Zaman (UTC)</th>
-                <th style="width:120px;">Aktör</th>
-                <th style="width:160px;">Site / Arşiv</th>
-                <th style="width:190px;">İncelenen Hedef / Dilim</th>
-                <th style="width:200px;">Yapılan Test / Kontrol</th>
-                <th>Sonuç / Bulgu</th>
-                <th style="width:80px;">Süre</th>
-              </tr>
-            </thead>
+            <thead><tr><th style="width:145px;">Zaman</th><th style="width:125px;">Aktör</th><th style="width:155px;">Site</th><th style="width:185px;">Hedef</th><th>Bulgu</th></tr></thead>
             <tbody id="actBody"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: UNIFIED CELESTIAL, SUPERLUMINAL & EXOTIC CATALOG -->
+    <!-- TAB 2: CELESTIAL CATALOG -->
     <section id="view-cosmos" class="view">
       <div class="bar">
-        <span class="chip active" data-cf="ALL" onclick="setCelFilter('ALL')">Tümü</span>
-        <span class="chip" data-cf="EXOTIC" onclick="setCelFilter('EXOTIC')">Yüksek Egzotik (≥45)</span>
-        <span class="chip" data-cf="SUPERLUMINAL" onclick="setCelFilter('SUPERLUMINAL')">Süperlüminal / Işık Yankısı / Çift-Görüntü</span>
-        <span class="chip" data-cf="RUWE" onclick="setCelFilter('RUWE')">Sessiz Kara Delik / Yüksek RUWE</span>
-        <span class="chip" data-cf="IR" onclick="setCelFilter('IR')">Kızılötesi Toz / Enkaz</span>
-        <span class="chip" data-cf="RUNAWAY" onclick="setCelFilter('RUNAWAY')">Kaçak Hızlı Yıldız</span>
-        <input id="celSearch" placeholder="Ad, ID, koordinat veya hipotez ara..." oninput="celPage=0; renderCelList();" style="width:250px; margin-left:auto;" />
+        <span class="chip active" onclick="setCelF('ALL',this)">Tümü</span>
+        <span class="chip" onclick="setCelF('EXOTIC',this)">Yüksek Egzotik (≥45)</span>
+        <span class="chip" onclick="setCelF('SUPERLUMINAL',this)">Süperlüminal / Jet</span>
+        <span class="chip" onclick="setCelF('RUWE',this)">Yüksek RUWE</span>
+        <span class="chip" onclick="setCelF('IR',this)">Kızılötesi Toz</span>
+        <input id="celSearch" placeholder="Ad, ID veya hipotez ara..." oninput="celPage=0;renderCelList();" style="width:240px;margin-left:auto;" />
       </div>
-
-      <!-- Local-only live scan bar -->
-      <div id="localScanForm" class="panel local-only" style="margin-bottom:16px; padding:12px 14px; gap:8px; align-items:center; flex-wrap:wrap;">
-        <span class="ptitle">Yerel Canlı 5-Uydu Tarama:</span>
-        <input id="inName" placeholder="Hedef Adı" style="width:150px;" />
-        <input id="inRa" type="number" step="0.0001" placeholder="RA (°)" style="width:105px;" />
-        <input id="inDec" type="number" step="0.0001" placeholder="Dec (°)" style="width:105px;" />
-        <input id="inTic" type="number" placeholder="TIC (ops.)" style="width:100px;" />
-        <button id="btnLocalScan" class="primary" onclick="scanLocalCustom()">5 Uydu ile Tara</button>
-      </div>
-
-      <div class="master-detail">
+      <div class="md">
         <div class="panel">
-          <div class="phead">
-            <span class="ptitle">Kümülatif Katalog</span>
-            <span id="celCountLbl" class="mono muted" style="font-size:11px;">0 kayıt</span>
-          </div>
+          <div class="phead"><span class="ptitle">Kümülatif Katalog</span><span id="celCnt" class="mono muted" style="font-size:11px;">0</span></div>
           <div id="celList" class="clist"></div>
-          <div class="pager">
-            <button onclick="if(celPage>0){celPage--; renderCelList();}">← Önceki</button>
-            <span id="celPageLbl" class="mono">Sayfa 1</span>
-            <button onclick="celPage++; renderCelList();">Sonraki →</button>
-          </div>
+          <div class="pager"><button onclick="if(celPage>0){celPage--;renderCelList();}">← Önceki</button><span id="celPg" class="mono">1</span><button onclick="celPage++;renderCelList();">Sonraki →</button></div>
         </div>
-
-        <div id="celDossier" class="dossier">
-          <div class="muted" style="padding:36px; text-align:center;">Soldan bir gök cismi seçerek 4 dalga boylu gerçek uydu görüntülerini ve kanıt matrisini açın.</div>
-        </div>
+        <div id="celDossier" class="dossier"><div class="muted" style="padding:36px;text-align:center;">Soldan bir gök cismi seçin.</div></div>
       </div>
     </section>
 
-    <!-- TAB 3: EXOPLANETS & 10-TEST FALSIFICATION -->
+    <!-- TAB 3: EXO SUMMARY -->
     <section id="view-exo" class="view">
-      <div class="bar">
-        <span class="chip active" data-ef="ALL" onclick="setExoFilter('ALL')">Tümü</span>
-        <span class="chip" data-ef="UNREGISTERED" onclick="setExoFilter('UNREGISTERED')">Kayıtsız / Yeni Aday</span>
-        <span class="chip" data-ef="HZ" onclick="setExoFilter('HZ')">Yaşanabilir Bölge</span>
-        <span class="chip" data-ef="HIGH_AI" onclick="setExoFilter('HIGH_AI')">AI Olasılığı ≥ %85</span>
-        <span class="chip" data-ef="REFUTED" onclick="setExoFilter('REFUTED')">Çürütülen (EB / Kusur)</span>
-        <input id="exoSearch" placeholder="TIC ID, TOI veya motor ara..." oninput="exoPage=0; renderExo();" style="width:240px; margin-left:auto;" />
+      <div class="bar" style="justify-content:space-between;">
+        <span class="muted">Tam 10'lu çürütme dosyaları ve faz-katlanmış eğriler için <a href="./exoplanet/"><b>Site 1 Online Gözlemevi'ni açın →</b></a></span>
+        <input id="exoSearch" placeholder="TIC / TOI ara..." oninput="renderExo()" style="width:220px;" />
       </div>
-      <div class="panel">
-        <div class="phead">
-          <span class="ptitle">TESS 10'lu Çürütme + Kaggle ExoPlanet-Vetter-AI Aday Listesi</span>
-          <span id="exoCountLbl" class="mono muted" style="font-size:11px;">0 aday</span>
-        </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>TIC ID</th><th>TOI / Sinyal</th><th>Motor / Kaynak</th><th>Periyot (g)</th>
-                <th>R (R⊕)</th><th>Teq (K)</th><th>SNR</th><th>Durum / Çürütme</th>
-                <th>AI Olasılığı</th><th>Keşif Durumu</th><th>Arşiv</th>
-              </tr>
-            </thead>
-            <tbody id="exoBody"></tbody>
-          </table>
-        </div>
-        <div class="pager">
-          <button onclick="if(exoPage>0){exoPage--; renderExo();}">← Önceki</button>
-          <span id="exoPageLbl" class="mono">Sayfa 1</span>
-          <button onclick="exoPage++; renderExo();">Sonraki →</button>
-        </div>
-      </div>
+      <div class="panel"><div style="overflow-x:auto;"><table><thead><tr><th>TIC</th><th>TOI / Sinyal</th><th>Periyot (g)</th><th>R (R⊕)</th><th>SNR</th><th>Durum</th><th>AI Olasılığı</th><th>Aç</th></tr></thead><tbody id="exoBody"></tbody></table></div></div>
     </section>
 
-    <!-- TAB 4: 1,000+ ACADEMIC LITERATURE ARCHIVE -->
+    <!-- TAB 4: LITERATURE -->
     <section id="view-lit" class="view">
       <div id="instBar" class="bar"></div>
-      <div class="bar">
-        <input id="litSearch" placeholder="Başlık, konu veya yazar ara (örn: superluminal, Hawking, microlensing, TESS, transformer)..." oninput="litPage=0; renderLit();" style="width:100%; max-width:560px;" />
-      </div>
-      <div class="panel">
-        <div class="phead">
-          <span class="ptitle">Doğrulanmış Akademik Literatür Arşivi (arXiv &amp; OpenAlex)</span>
-          <span id="litCountLbl" class="mono muted" style="font-size:11px;">0 makale</span>
-        </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th style="width:95px;">Tarih</th>
-                <th style="width:85px;">Kaynak</th>
-                <th>Başlık &amp; Yazarlar</th>
-                <th style="width:200px;">Kurum Etiketleri</th>
-                <th style="width:65px;">Atıf</th>
-              </tr>
-            </thead>
-            <tbody id="litBody"></tbody>
-          </table>
-        </div>
-        <div class="pager">
-          <button onclick="if(litPage>0){litPage--; renderLit();}">← Önceki</button>
-          <span id="litPageLbl" class="mono">Sayfa 1</span>
-          <button onclick="litPage++; renderLit();">Sonraki →</button>
-        </div>
-      </div>
+      <div class="bar"><input id="litSearch" placeholder="Başlık, konu veya yazar ara..." oninput="renderLit()" style="width:100%;max-width:520px;" /></div>
+      <div class="panel"><div style="overflow-x:auto;"><table><thead><tr><th>Tarih</th><th>Başlık &amp; Yazarlar</th><th>Kurum</th><th>Atıf</th></tr></thead><tbody id="litBody"></tbody></table></div></div>
     </section>
 
-    <!-- TAB 5: 7/24 KAGGLE <-> GITHUB AUTOMATION & AI EVOLUTION -->
+    <!-- TAB 5: CLOUD AUTOMATION -->
     <section id="view-cloud" class="view">
-      <div class="panel" style="padding:18px 22px; margin-bottom:18px;">
-        <h2 class="sec-h" style="margin-top:0;">7/24 Kaggle ↔ GitHub Kesintisiz Otomasyon &amp; Kota Politikası</h2>
-        <div id="cloudMeta" style="font-size:13px; color:var(--mid);"></div>
-        <div class="links" style="margin-top:12px;">
-          <a class="alink" href="https://www.kaggle.com/code/ecesuaslan/cosmos-evolving-ai-v2" target="_blank">Kaggle Maraton Çekirdeği (cosmos-evolving-ai-v2) ↗</a>
-          <a class="alink" href="https://github.com/BlackHaloQueen2027/cosmos-observatory/actions" target="_blank">GitHub Actions 7/24 Röle Kayıtları ↗</a>
-          <a class="alink" href="https://github.com/BlackHaloQueen2027/cosmos-observatory" target="_blank">GitHub Deposu ↗</a>
-          <a class="alink" href="https://blackhaloqueen2027.github.io/cosmos-observatory/" target="_blank">7/24 Herkese Açık Gözlemevi ↗</a>
-        </div>
+      <div class="panel" style="padding:18px 22px;margin-bottom:16px;">
+        <h2 class="sec-h" style="margin-top:0;">7/24 Kesintisiz Bulut Otomasyonu (Her 20 Dakikada Bir)</h2>
+        <div id="cloudMeta" style="font-size:13px;color:var(--mid);"></div>
       </div>
-
       <div class="dual-plots">
         <div id="plotInst" class="plot-box"></div>
         <div id="plotEvo" class="plot-box"></div>
@@ -516,484 +272,222 @@
   </main>
 
 <script>
-  const IS_LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
-  let DATA = null;
-  let celFilter = 'ALL', celPage = 0, selUid = null;
-  let exoFilter = 'ALL', exoPage = 0;
-  let instFilter = 'ALL', litPage = 0;
-  const PAGE_SIZE = 40;
+const REPO = 'BlackHaloQueen2027/cosmos-observatory';
+const RAW_LIVE = `https://raw.githubusercontent.com/${REPO}/main/docs/live_state.json`;
+const isHttp = location.protocol.startsWith('http');
+let DATA = null, LIVE = null, celF = 'ALL', celPage = 0, selUid = null, instF = 'ALL', obsRun = true, obsIdx = 0;
 
-  if (IS_LOCAL) {
-    document.getElementById('localControls').style.display = 'flex';
-    document.getElementById('localScanForm').style.display = 'flex';
-  }
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
-  function esc(s) {
-    return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-  }
+function switchTab(v) {
+  document.querySelectorAll('.ntab').forEach(el => el.classList.toggle('active', el.dataset.v === v));
+  document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === 'view-' + v));
+  if (v === 'cloud') drawCloudCharts();
+}
 
-  function switchTab(v) {
-    document.querySelectorAll('.ntab').forEach(el => el.classList.toggle('active', el.dataset.v === v));
-    document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === 'view-' + v));
-    if (v === 'cloud') drawCloudCharts();
-  }
+async function loadInitial() {
+  const r = await fetch('./catalog.json?t=' + Date.now());
+  DATA = await r.json();
+  const qUid = new URLSearchParams(location.search).get('uid');
+  if (qUid) { selUid = qUid; switchTab('cosmos'); }
+  renderAll();
+  pollLiveState();
+  pollGitHubActions();
+  tickMicro();
+}
 
-  async function loadData() {
-    try {
-      const url = IS_LOCAL ? '/api/live-activity' : './catalog.json?t=' + Date.now();
-      const r = await fetch(url);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      DATA = await r.json();
-      renderAll();
-    } catch (e) {
-      document.getElementById('tickerText').innerText = 'Veri yüklenemedi: ' + e.message;
-    }
-  }
+function renderAll() {
+  if (!DATA) return;
+  const c = (LIVE && LIVE.counts) || DATA.counts || {};
+  const m = (LIVE && LIVE.meta) || DATA.meta || {};
+  const wf = (LIVE && LIVE.cross_site_workflow) || DATA.cross_site_workflow || {};
+  document.getElementById('kCel').innerText = c.celestial_total ?? 0;
+  document.getElementById('kSL').innerText = c.superluminal_total ?? 0;
+  document.getElementById('kExo').innerText = c.exoplanets_total ?? 0;
+  document.getElementById('kPap').innerText = c.papers_total ?? 0;
+  document.getElementById('kHandoff').innerText = (wf.handoff_history || []).length;
+  document.getElementById('q12Cnt').innerText = (wf.queue_1_to_2 || []).length;
+  document.getElementById('q23Cnt').innerText = (wf.queue_2_to_3 || []).length;
+  document.getElementById('fbCnt').innerText = wf.feedback_3_to_1_count ?? 0;
+  document.getElementById('updatedSub').innerText = `Son güncelleme: ${(LIVE && LIVE.updated_at_utc) || DATA.updated_at_utc || '—'} · Tur #${wf.cycle_count || 0} · Kaggle: ${m.active_kaggle_status || '—'}`;
 
-  function renderAll() {
-    if (!DATA) return;
-    const c = DATA.counts || {};
-    const m = DATA.meta || {};
-    const rep = (DATA.ai_evolution || {}).latest_report || {};
-    const auc = (rep.exoplanet_vetter_ai || {}).roc_auc_cv5;
+  renderFleet();
+  renderHandoffs();
+  renderSites();
+  renderActivity();
+  renderCelList();
+  renderExo();
+  renderInstBar();
+  renderLit();
+  document.getElementById('cloudMeta').innerHTML = `<b>Kota Politikası:</b> Her 20 dakikada bir GitHub Actions (Site 1 ➔ Site 2 ➔ Site 3 ➔ Kaggle Röle) + 0 GPU kotası tüketen Kaggle CPU Maratonu.<br/><b>Aktif Kaggle Çekirdeği:</b> <code>${esc(m.active_kaggle_kernel||'ecesuaslan/cosmos-evolving-ai-v2')}</code> — Durum: <b>${esc(m.active_kaggle_status||'—')}</b>`;
+}
 
-    document.getElementById('kCel').innerText = c.celestial_total ?? 0;
-    document.getElementById('kSL').innerText = c.superluminal_total ?? 0;
-    document.getElementById('kExo').innerText = c.exoplanets_total ?? 0;
-    document.getElementById('kPap').innerText = c.papers_total ?? 0;
-    document.getElementById('kAuc').innerText = auc ? (auc * 100).toFixed(1) + '%' : '—';
-    document.getElementById('updatedSub').innerText =
-      `Son güncelleme: ${DATA.updated_at_utc || m.updated_at_utc || '—'} · Kaggle Durum: ${m.active_kaggle_status || '—'} · Toplam AI İncelemesi: ${c.total_inspections || 0}`;
-
-    const act0 = (DATA.activity_stream || [])[0];
-    const scanner = DATA.scanner || {};
-    document.getElementById('liveDot').className = 'pulse' + ((scanner.running || (m.active_kaggle_status === 'RUNNING')) ? '' : ' wait');
-    document.getElementById('tickerText').innerText = scanner.running && scanner.current
-      ? `CANLI YEREL AI → ${scanner.current}`
-      : (act0 ? `SON AI İŞLEMİ [${act0.actor} · ${act0.domain}]: ${act0.target_name} — ${act0.finding_tr}` : 'Canlı telemetri hazır.');
-
-    renderSites();
-    renderActivity();
-    renderCelList();
-    renderExo();
-    renderInstBar();
-    renderLit();
-    renderCloudInfo();
-  }
-
-  function renderSites() {
-    const st = DATA.site_telemetry || {};
-    const grid = document.getElementById('siteGrid');
-    grid.innerHTML = Object.values(st).map(s => `
-      <div class="scard">
-        <div>
-          <div class="scard-top">
-            <div>
-              <div class="scard-name">${esc(s.label_tr)}</div>
-              <div class="scard-dom">${esc(s.domain)}</div>
-            </div>
-            <span class="badge b-${esc(s.status)}">${esc(s.status)}</span>
-          </div>
-          <div class="scard-missions" style="margin-top:6px;">${esc(s.missions_covered)}</div>
-        </div>
-        <div class="scard-now">
-          <div><b>Son hedef:</b> ${esc(s.last_target)}</div>
-          <div class="muted" style="font-size:11.5px; margin-top:2px;">${esc(s.last_check_detail_tr)}</div>
-          <div class="mono muted" style="font-size:10.5px; margin-top:5px;">
-            Sorgu: <b>${s.total_queries || 0}</b> · Eşleşme: <b>${s.total_hits || 0}</b>${s.last_latency_ms ? ' · ' + s.last_latency_ms + ' ms' : ''}
-          </div>
-        </div>
-      </div>
-    `).join('');
-  }
-
-  function renderActivity() {
-    const sf = document.getElementById('actSiteFilter').value;
-    const af = document.getElementById('actActorFilter').value;
-    const rows = (DATA.activity_stream || []).filter(e =>
-      (sf === 'ALL' || e.site_id === sf) && (af === 'ALL' || e.actor === af)
-    );
-    document.getElementById('actBody').innerHTML = rows.length
-      ? rows.slice(0, 80).map(e => `
-        <tr>
-          <td class="mono" style="font-size:11px; white-space:nowrap;">${esc(e.ts_utc)}</td>
-          <td><span class="badge">${esc(e.actor)}</span></td>
-          <td><b>${esc(e.site_id)}</b><div class="mono muted" style="font-size:10.5px;">${esc(e.domain)}</div></td>
-          <td><b>${esc(e.target_name)}</b><div class="mono muted" style="font-size:10.5px;">${esc(e.coords_or_query)}</div></td>
-          <td style="font-size:12px;">${esc(e.checks_performed_tr)}</td>
-          <td style="font-size:12px;">${esc(e.finding_tr)}</td>
-          <td class="mono" style="font-size:11.5px;">${e.latency_ms ? e.latency_ms + ' ms' : '—'}</td>
-        </tr>`).join('')
-      : '<tr><td colspan="7" class="muted">Bu filtrede henüz inceleme kaydı yok.</td></tr>';
-  }
-
-  function setCelFilter(f) {
-    celFilter = f; celPage = 0;
-    document.querySelectorAll('[data-cf]').forEach(el => el.classList.toggle('active', el.dataset.cf === f));
-    renderCelList();
-  }
-
-  function getFilteredCel() {
-    const q = (document.getElementById('celSearch').value || '').toLowerCase().trim();
-    return (DATA.celestial_objects || []).filter(x => {
-      const hyps = JSON.stringify(x.hypotheses || []).toLowerCase();
-      if (celFilter === 'EXOTIC' && (x.exotic_score || 0) < 45) return false;
-      if (celFilter === 'SUPERLUMINAL' && x.category !== 'SUPERLUMINAL' && !x.superluminal_metrics && !hyps.includes('zıt özdevinim')) return false;
-      if (celFilter === 'RUWE' && !hyps.includes('ruwe') && !hyps.includes('kara delik')) return false;
-      if (celFilter === 'IR' && !hyps.includes('kızılötesi') && !hyps.includes('toz') && !hyps.includes('w1')) return false;
-      if (celFilter === 'RUNAWAY' && !hyps.includes('kaçak') && !hyps.includes('hızlı')) return false;
-      if (q) {
-        const hay = `${x.name} ${x.uid} ${x.gaia_id || ''} ${x.tic_id || ''} ${x.summary_tr || ''} ${hyps}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }
-
-  function renderCelList() {
-    const all = getFilteredCel();
-    const maxP = Math.max(0, Math.ceil(all.length / PAGE_SIZE) - 1);
-    if (celPage > maxP) celPage = maxP;
-    const slice = all.slice(celPage * PAGE_SIZE, (celPage + 1) * PAGE_SIZE);
-    document.getElementById('celCountLbl').innerText = `${all.length} kayıt`;
-    document.getElementById('celPageLbl').innerText = `Sayfa ${celPage + 1} / ${maxP + 1}`;
-    if (!selUid && slice.length) selUid = slice[0].uid;
-
-    document.getElementById('celList').innerHTML = slice.map(x => `
-      <div class="crow ${x.uid === selUid ? 'sel' : ''}" onclick="selUid='${esc(x.uid)}'; renderCelList();">
-        <div style="display:flex; justify-content:space-between; gap:8px;">
-          <b>${esc(x.name)}</b>
-          <span class="mono"><b>${x.exotic_score || 0}</b>/100</span>
-        </div>
-        <div class="mono muted" style="font-size:11px; margin-top:2px;">RA ${Number(x.ra || 0).toFixed(4)}° · Dec ${Number(x.dec || 0).toFixed(4)}° ${x.distance_pc ? '· ' + x.distance_pc + ' pc' : ''}</div>
-        <div style="margin-top:5px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-          <span class="badge b-${esc(x.primary_class)}">${esc(x.primary_class)}</span>
-          ${x.category === 'SUPERLUMINAL' ? '<span class="badge b-warn">SÜPERLÜMİNAL LAB</span>' : ''}
-        </div>
-      </div>
-    `).join('') || '<div class="muted" style="padding:18px;">Sonuç bulunamadı.</div>';
-
-    const cur = (DATA.celestial_objects || []).find(x => x.uid === selUid);
-    if (cur) renderCelDossier(cur);
-  }
-
-  function renderCelDossier(x) {
-    const ra = Number(x.ra || 0), dec = Number(x.dec || 0);
-    const bandImg = b => IS_LOCAL
-      ? `/api/sky-band?ra=${ra}&dec=${dec}&band=${b}`
-      : `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=${{dss2:'CDS/P/DSS2/color','2mass':'CDS/P/2MASS/color',allwise:'CDS/P/allWISE/color',galex:'CDS/P/GALEXGR6_7/NUV'}[b]}&ra=${ra}&dec=${dec}&fov=0.05&width=240&height=240&format=jpg`;
-    const bands = [['dss2','DSS2 Optik'],['2mass','2MASS Yakın-IR'],['allwise','AllWISE Orta-IR'],['galex','GALEX UV']];
-    const hyps = x.hypotheses || [];
-    const sl = x.superluminal_metrics;
-    const links = [
-      `<a class="alink" href="https://aladin.cds.unistra.fr/AladinLite/?target=${ra}%20${dec}&fov=0.06" target="_blank">Aladin Gökyüzü Atlası ↗</a>`,
-      `<a class="alink" href="https://simbad.u-strasbg.fr/simbad/sim-coo?Coord=${ra}${dec>=0?'+':''}${dec}&Radius=1&Radius.unit=arcmin" target="_blank">SIMBAD Literatür ↗</a>`,
-      `<a class="alink" href="https://irsa.ipac.caltech.edu/applications/finderchart/" target="_blank">NASA IRSA Arşivi ↗</a>`,
-    ];
-    if (x.tic_id) links.unshift(`<a class="alink" href="https://exofop.ipac.caltech.edu/tess/target.php?id=${x.tic_id}" target="_blank">NASA ExoFOP (TIC ${x.tic_id}) ↗</a>`);
-
-    document.getElementById('celDossier').innerHTML = `
-      <div class="dhead">
-        <div>
-          <h2 class="dtitle">${esc(x.name)}</h2>
-          <div class="mono muted" style="font-size:12px; margin-top:4px;">
-            RA ${ra.toFixed(5)}° · Dec ${dec >= 0 ? '+' : ''}${dec.toFixed(5)}°
-            ${x.distance_pc ? ' · Uzaklık: ' + x.distance_pc + ' pc (' + (x.distance_pc * 3.26156).toFixed(0) + ' ışık yılı)' : ''}
-            ${x.gaia_id ? ' · Gaia ' + esc(x.gaia_id) : ''}
-          </div>
-        </div>
-        <div style="text-align:right;">
-          <span class="badge b-${esc(x.primary_class)}" style="font-size:11.5px; padding:4px 9px;">${esc(x.primary_class)}</span>
-          <div class="mono muted" style="font-size:12px; margin-top:4px;">Puan: <b>${x.exotic_score || 0}/100</b></div>
-        </div>
-      </div>
-      <div class="links">${links.join('')}</div>
-      <div class="bands">
-        ${bands.map(([b, lbl]) => `
-          <div class="bcard">
-            <div class="bcard-wrap">
-              <img src="${bandImg(b)}" loading="lazy" alt="${lbl}" />
-              <svg viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="11.6" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="0.6" stroke-dasharray="2,2"/>
-                <line x1="50" y1="34" x2="50" y2="44" stroke="rgba(255,255,255,0.8)" stroke-width="0.6"/>
-                <line x1="50" y1="56" x2="50" y2="66" stroke="rgba(255,255,255,0.8)" stroke-width="0.6"/>
-                <line x1="34" y1="50" x2="44" y2="50" stroke="rgba(255,255,255,0.8)" stroke-width="0.6"/>
-                <line x1="56" y1="50" x2="66" y2="50" stroke="rgba(255,255,255,0.8)" stroke-width="0.6"/>
-              </svg>
-            </div>
-            <div class="bcap">${lbl}</div>
-          </div>`).join('')}
-      </div>
-      <h3 class="sec-h">Tespit Edilen Hipotezler &amp; Fiziksel Bulgular</h3>
-      ${hyps.length ? hyps.map(h => `<div class="hyp ${h.strength==='ORTA'?'med':''}"><b>${esc(h.title_tr)}</b> <span class="mono muted">(+${h.points || 0})</span><div style="color:var(--mid); margin-top:2px;">${esc(h.evidence_tr)}</div></div>`).join('') : `<div class="muted">${esc(x.summary_tr)}</div>`}
-      ${sl ? `<h3 class="sec-h">Süperlüminal &amp; Zaman-Tersinir Çift-Görüntü Metrikleri</h3>
-        <div class="mono" style="font-size:12.5px; background:var(--soft); padding:10px 14px; border:1px solid var(--rule);">
-          Kategori: <b>${esc(sl.category || '—')}</b> · Jet Skoru: <b>${sl.jet_score ?? '—'}</b> · Işık Yankısı: <b>${sl.echo_score ?? '—'}</b> · Doppler: <b>${sl.doppler_score ?? '—'}</b> · Çift-Görüntü Kararı: <b>${esc(sl.twin_verdict || '—')}</b> · 180° Zıt Çift: <b>${sl.antiparallel_pairs_count ?? 0}</b>
-        </div>` : ''}
-    `;
-  }
-
-  function setExoFilter(f) {
-    exoFilter = f; exoPage = 0;
-    document.querySelectorAll('[data-ef]').forEach(el => el.classList.toggle('active', el.dataset.ef === f));
-    renderExo();
-  }
-
-  function renderExo() {
-    const q = (document.getElementById('exoSearch').value || '').toLowerCase().trim();
-    const all = (DATA.exoplanet_candidates || []).filter(p => {
-      const nov = (p.novelty_label_tr || '').toLowerCase();
-      const hz = (p.hz_class || '').toLowerCase();
-      const vc = (p.verdict_code || '');
-      if (exoFilter === 'UNREGISTERED' && !nov.includes('kayıtsız')) return false;
-      if (exoFilter === 'HZ' && !hz.includes('yaşanabilir')) return false;
-      if (exoFilter === 'HIGH_AI' && Number(p.ai_planet_prob || 0) < 0.85) return false;
-      if (exoFilter === 'REFUTED' && !vc.startsWith('REFUTED')) return false;
-      if (q && !`${p.tic_id} ${p.toi_or_signal} ${p.engine_tag} ${p.novelty_label_tr}`.toLowerCase().includes(q)) return false;
-      return true;
-    });
-    const maxP = Math.max(0, Math.ceil(all.length / PAGE_SIZE) - 1);
-    if (exoPage > maxP) exoPage = maxP;
-    const slice = all.slice(exoPage * PAGE_SIZE, (exoPage + 1) * PAGE_SIZE);
-    document.getElementById('exoCountLbl').innerText = `${all.length} aday`;
-    document.getElementById('exoPageLbl').innerText = `Sayfa ${exoPage + 1} / ${maxP + 1}`;
-    document.getElementById('exoBody').innerHTML = slice.map(p => `
-      <tr class="mono" style="font-size:12px;">
-        <td><b>${p.tic_id}</b></td>
-        <td>${esc(p.toi_or_signal || '—')}</td>
-        <td style="font-family:var(--sans);">${esc(p.engine_tag || '')}</td>
-        <td>${p.period_days != null ? Number(p.period_days).toFixed(4) : '—'}</td>
-        <td>${p.radius_re != null ? Number(p.radius_re).toFixed(2) : '—'}</td>
-        <td>${p.teq_k != null ? Math.round(p.teq_k) : '—'}</td>
-        <td>${p.snr != null ? Number(p.snr).toFixed(1) : '—'}</td>
-        <td><span class="badge b-${esc(p.verdict_code)}">${esc(p.verdict_code || '—')}</span></td>
-        <td><b>${p.ai_planet_prob != null ? (Number(p.ai_planet_prob)*100).toFixed(1)+'%' : '—'}</b></td>
-        <td style="font-family:var(--sans); font-size:11.5px;">${esc(p.novelty_label_tr || '')}</td>
-        <td><a href="https://exofop.ipac.caltech.edu/tess/target.php?id=${p.tic_id}" target="_blank">ExoFOP ↗</a></td>
-      </tr>`).join('') || '<tr><td colspan="11" class="muted">Kayıt bulunamadı.</td></tr>';
-  }
-
-  function renderInstBar() {
-    const ic = DATA.institution_counts || {};
-    const bar = document.getElementById('instBar');
-    const keys = Object.keys(ic);
-    bar.innerHTML = `<span class="chip ${instFilter==='ALL'?'active':''}" onclick="instFilter='ALL'; litPage=0; renderInstBar(); renderLit();">Tümü (${(DATA.literature_papers||[]).length})</span>` +
-      keys.map(k => `<span class="chip ${instFilter===k?'active':''}" onclick="instFilter='${esc(k)}'; litPage=0; renderInstBar(); renderLit();">${esc(k)} (${ic[k]})</span>`).join('');
-  }
-
-  function renderLit() {
-    const q = (document.getElementById('litSearch').value || '').toLowerCase().trim();
-    const all = (DATA.literature_papers || []).filter(p => {
-      if (instFilter !== 'ALL' && !(p.institution_tags || []).includes(instFilter)) return false;
-      if (q && !`${p.title} ${(p.authors||[]).join(' ')} ${(p.institution_tags||[]).join(' ')} ${(p.topic_tags||[]).join(' ')}`.toLowerCase().includes(q)) return false;
-      return true;
-    });
-    const maxP = Math.max(0, Math.ceil(all.length / PAGE_SIZE) - 1);
-    if (litPage > maxP) litPage = maxP;
-    const slice = all.slice(litPage * PAGE_SIZE, (litPage + 1) * PAGE_SIZE);
-    document.getElementById('litCountLbl').innerText = `${all.length} doğrulanmış makale`;
-    document.getElementById('litPageLbl').innerText = `Sayfa ${litPage + 1} / ${maxP + 1}`;
-    document.getElementById('litBody').innerHTML = slice.map(p => `
-      <tr>
-        <td class="mono" style="font-size:11.5px; white-space:nowrap;">${esc(p.date || '')}</td>
-        <td class="mono" style="font-size:11px;">${esc(p.source || '')}</td>
-        <td><a href="${esc(p.url || '#')}" target="_blank"><b>${esc(p.title)}</b></a><div class="muted" style="font-size:11.5px;">${esc((p.authors||[]).join(', '))}</div></td>
-        <td>${(p.institution_tags||[]).map(t => `<span class="badge" style="margin:1px;">${esc(t)}</span>`).join(' ')}</td>
-        <td class="mono">${p.cited_by || 0}</td>
-      </tr>`).join('') || '<tr><td colspan="5" class="muted">Eşleşen makale bulunamadı.</td></tr>';
-  }
-
-  function renderCloudInfo() {
-    const m = DATA.meta || {};
-    const rep = (DATA.ai_evolution || {}).latest_report || {};
-    const ex = rep.exoplanet_vetter_ai || {};
-    const oo = rep.cosmos_exotic_ood_ai || {};
-    document.getElementById('cloudMeta').innerHTML = `
-      <b>Kota Politikası:</b> ${esc(m.quota_policy || '')}<br/>
-      <b>Aktif Kaggle Çekirdeği:</b> <code>${esc(m.active_kaggle_kernel || '')}</code> — Durum: <b>${esc(m.active_kaggle_status || '')}</b><br/>
-      <b>Son Eğitim Özeti:</b> ${esc(rep.completed_at_utc || '—')} · TOI Örnekleri: <b>${ex.n_samples || '—'}</b> · 5-Katlı CV ROC-AUC: <b>${ex.roc_auc_cv5 || '—'}</b> · Gaia OOD Taranan Yıldız: <b>${oo.n_stars || '—'}</b> (${oo.slices_scanned || 1} dilim)
-    `;
-  }
-
-  function drawCloudCharts() {
-    if (!DATA || typeof Plotly === 'undefined') return;
-    const ic = DATA.institution_counts || {};
-    Plotly.newPlot('plotInst', [{
-      x: Object.keys(ic).slice(0, 10),
-      y: Object.values(ic).slice(0, 10),
-      type: 'bar',
-      marker: { color: '#1d3557' }
-    }], {
-      title: 'Kurum Bazlı Akademik Literatür Dağılımı',
-      paper_bgcolor: '#fff', plot_bgcolor: '#fff', margin: { t: 40, r: 16, b: 60, l: 48 },
-      xaxis: { tickangle: -25 }, yaxis: { title: 'Makale Sayısı' }
-    }, { responsive: true });
-
-    const hist = (DATA.ai_evolution || {}).history || [];
-    if (hist.length) {
-      Plotly.newPlot('plotEvo', [{
-        x: hist.map(h => h.completed_at_utc),
-        y: hist.map(h => Number(h.roc_auc_cv5 || 0) * 100),
-        mode: 'lines+markers',
-        line: { color: '#1c6b48', width: 2.5 },
-        marker: { size: 7 }
-      }], {
-        title: 'AI Evrim Eğrisi (ExoPlanet-Vetter ROC-AUC %)',
-        paper_bgcolor: '#fff', plot_bgcolor: '#fff', margin: { t: 40, r: 16, b: 60, l: 52 },
-        yaxis: { title: 'ROC-AUC (%)', range: [80, 100] }
-      }, { responsive: true });
-    } else {
-      document.getElementById('plotEvo').innerHTML = '<div class="muted" style="padding:28px;">AI evrim geçmişi ilk maraton koşusu birleştikçe çizilecek.</div>';
-    }
-  }
-
-  async function scanLocalCustom() {
-    const name = document.getElementById('inName').value.trim();
-    const ra = parseFloat(document.getElementById('inRa').value);
-    const dec = parseFloat(document.getElementById('inDec').value);
-    const ticVal = document.getElementById('inTic').value.trim();
-    if (!name || isNaN(ra) || isNaN(dec)) { alert('Ad, RA ve Dec değerlerini girin.'); return; }
-    const btn = document.getElementById('btnLocalScan'); btn.disabled = true; btn.innerText = 'Taranıyor...';
-    try {
-      const r = await fetch('/api/scan', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, ra, dec, tic_id: ticVal ? parseInt(ticVal, 10) : null })
-      });
-      if (!r.ok) throw new Error((await r.json()).detail || 'Hata');
-      const d = await r.json();
-      selUid = 'cosmos_' + d.target_key;
-      await loadData();
-    } catch (e) { alert('Tarama hatası: ' + e.message); }
-    finally { btn.disabled = false; btn.innerText = '5 Uydu ile Tara'; }
-  }
-
-  async function pushKaggleLocal(acc) {
-    const r = await fetch('/api/kaggle/dispatch', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ accelerator: acc, min_score: 20, max_targets: 15 })
-    });
-    const d = await r.json();
-    alert(d.ok ? `Kaggle'a gönderildi (${d.n_targets} şüpheli hedef): ${d.kernel_ref}` : (d.message || d.stderr));
-    loadData();
-  }
-  async function checkKaggleLocal() {
-    const r = await fetch('/api/kaggle/status'); const d = await r.json();
-    alert(`${d.kernel_ref}\n${d.status_text}`);
-  }
-  async function pullKaggleLocal() {
-    const r = await fetch('/api/kaggle/pull', { method: 'POST' }); const d = await r.json();
-    alert(d.ok ? `${d.n_results} derin sonuç indirildi!` : (d.message || d.stderr));
-  }
-
-  loadData();
-  if (IS_LOCAL) setInterval(loadData, 6000);
-
-  // ── Unified 3-App Live Fleet Polling + 8770 4-Band Spotlight (2.0s) ──
-  const FLEET_APPS = [
-    { port: 8765, name: 'TESS Ötegezegen Avcısı', url: 'http://127.0.0.1:8765/' },
-    { port: 8770, name: 'Çoklu-Uydu & 4-Bant CV', url: 'http://127.0.0.1:8770/' },
-    { port: 8775, name: 'Süperlüminal & İkiz Lab', url: 'http://127.0.0.1:8775/' },
+function renderFleet() {
+  const oa = (LIVE && LIVE.online_agents) || DATA.online_agents || {};
+  const cards = [
+    ['site1_exoplanet', './exoplanet/', 'Site 1 · TESS 10\'lu Çürütme'],
+    ['site2_multisat', './', 'Site 2 · Çoklu-Uydu & CV'],
+    ['site3_superluminal', './superluminal/', 'Site 3 · Süperlüminal Lab'],
+    ['kaggle_marathon', 'https://www.kaggle.com/code/ecesuaslan/cosmos-evolving-ai-v2', 'Kaggle 7/24 AI Maratonu'],
   ];
-  let lastSpDone = null;
-
-  function renderFleetCardHtml(app, d) {
-    if (!d) {
-      return `<div class="fcard">
-        <div class="fcard-head"><a href="${app.url}" target="_blank"><b>${app.port} · ${esc(app.name)}</b></a><span class="badge">OFFLINE</span></div>
-        <div class="muted" style="font-size:11.5px;">Yerel sunucu erişilemiyor.</div>
-      </div>`;
-    }
-    const tgt = d.current_target || d.last_completed || {};
-    const st = d.current_step || {};
-    const thumb = tgt.sky_preview_url
-      ? (tgt.sky_preview_url.startsWith('http') ? tgt.sky_preview_url : `http://127.0.0.1:${app.port}${tgt.sky_preview_url}`)
-      : '';
+  document.getElementById('fleetGrid').innerHTML = cards.map(([id, href, title]) => {
+    const a = oa[id] || {};
+    const pct = Math.round(((a.step_index || 0) / Math.max(1, a.step_total || 1)) * 100);
+    const ext = href.startsWith('http') ? ' target="_blank"' : '';
     return `<div class="fcard">
-      <div class="fcard-head">
-        <a href="${app.url}" target="_blank" style="font-weight:700;font-size:12.5px;">${app.port} · ${esc(app.name)}</a>
-        <span class="badge ${d.running ? 'b-ok' : 'b-warn'}">${d.running ? 'CANLI' : 'BEKLEMEDE'}</span>
-      </div>
-      <div class="fcard-body">
-        ${thumb ? `<img class="fcard-thumb" src="${esc(thumb)}" alt="" loading="lazy"/>` : ''}
-        <div style="min-width:0;flex:1;">
-          <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(tgt.name || '—')}</div>
-          <div class="mono muted" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(st.site_domain || '—')} · ${st.step_index || 0}/${st.step_total || 0}</div>
-        </div>
-      </div>
-      <div class="fcard-prog-bg"><div class="fcard-prog-fill" style="width:${st.progress_pct || 0}%"></div></div>
-      <div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(st.detail_tr || '')}">${esc(st.stage_title_tr || 'Hazır')}</div>
+      <div class="fcard-head"><a href="${href}"${ext} style="font-weight:700;font-size:12.5px;">${esc(title)}</a><span class="badge b-${esc(a.status||'BEKLEMEDE')}">${esc(a.status||'BEKLEMEDE')}</span></div>
+      <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(a.current_target||'—')}</div>
+      <div class="mono muted" style="font-size:10.5px;">${esc(a.current_domain||'—')} · ${a.step_index||0}/${a.step_total||1}</div>
+      <div class="prog-bg"><div class="prog-fill" style="width:${pct}%"></div></div>
+      <div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(a.last_finding_tr||a.stage_tr||'Hazır')}</div>
     </div>`;
+  }).join('');
+}
+
+function renderHandoffs() {
+  const wf = (LIVE && LIVE.cross_site_workflow) || DATA.cross_site_workflow || {};
+  document.getElementById('handoffBody').innerHTML = (wf.handoff_history || []).slice(0, 20).map(h => `
+    <tr>
+      <td class="mono" style="font-size:11px;white-space:nowrap;">${esc((h.ts_utc||'').slice(11,19))}</td>
+      <td><span class="badge ${h.status==='KUYRUKTA'?'b-warn':'b-ok'}">${esc(h.from_site)} ➔ ${esc(h.to_site)}</span></td>
+      <td><a href="${esc(h.link_path||'#')}"><b>${esc(h.target_name)}</b></a></td>
+      <td class="mono">${esc(h.metric_label)}</td>
+      <td style="font-size:11.5px;">${esc(h.reason_tr)}</td>
+    </tr>`).join('') || '<tr><td colspan="5" class="muted">Aktarım bekleniyor.</td></tr>';
+}
+
+function renderSites() {
+  const st = (LIVE && LIVE.site_telemetry) || DATA.site_telemetry || {};
+  document.getElementById('siteGrid').innerHTML = Object.values(st).map(s => `
+    <div class="scard">
+      <div style="display:flex;justify-content:space-between;gap:6px;"><div><b>${esc(s.label_tr)}</b><div class="mono muted" style="font-size:10px;">${esc(s.domain)}</div></div><span class="badge b-${esc(s.status)}">${esc(s.status)}</span></div>
+      <div style="font-size:11.5px;border-top:1px dashed var(--rule);padding-top:5px;"><b>Son:</b> ${esc(s.last_target)}<div class="muted" style="font-size:11px;">${esc(s.last_check_detail_tr)}</div><div class="mono muted" style="font-size:10px;margin-top:2px;">Sorgu: ${s.total_queries||0} · Eşleşme: ${s.total_hits||0}</div></div>
+    </div>`).join('');
+}
+
+function renderActivity() {
+  const sf = document.getElementById('actSiteFilter').value;
+  const rows = ((LIVE && LIVE.activity_stream) || DATA.activity_stream || []).filter(e => sf === 'ALL' || e.site_id === sf);
+  document.getElementById('actBody').innerHTML = rows.slice(0, 60).map(e => `
+    <tr><td class="mono" style="font-size:11px;white-space:nowrap;">${esc(e.ts_utc)}</td><td><span class="badge">${esc(e.actor)}</span></td><td><b>${esc(e.site_id)}</b></td><td><b>${esc(e.target_name)}</b></td><td style="font-size:12px;">${esc(e.finding_tr)}</td></tr>`).join('');
+}
+
+function setCelF(f, el) {
+  celF = f; celPage = 0;
+  document.querySelectorAll('#view-cosmos .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active'); renderCelList();
+}
+
+function renderCelList() {
+  const q = (document.getElementById('celSearch').value || '').toLowerCase().trim();
+  const all = (DATA.celestial_objects || []).filter(x => {
+    const h = JSON.stringify(x.hypotheses || []).toLowerCase();
+    if (celF === 'EXOTIC' && (x.exotic_score || 0) < 45) return false;
+    if (celF === 'SUPERLUMINAL' && x.category !== 'SUPERLUMINAL' && !x.superluminal_metrics) return false;
+    if (celF === 'RUWE' && !h.includes('ruwe')) return false;
+    if (celF === 'IR' && !h.includes('kızılötesi') && !h.includes('w1')) return false;
+    if (q && !`${x.name} ${x.uid} ${x.summary_tr||''}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const maxP = Math.max(0, Math.ceil(all.length / 35) - 1);
+  if (celPage > maxP) celPage = maxP;
+  const slice = all.slice(celPage * 35, (celPage + 1) * 35);
+  document.getElementById('celCnt').innerText = `${all.length} kayıt`;
+  document.getElementById('celPg').innerText = `Sayfa ${celPage+1}/${maxP+1}`;
+  if (!selUid && slice.length) selUid = slice[0].uid;
+  document.getElementById('celList').innerHTML = slice.map(x => `<div class="crow ${x.uid===selUid?'sel':''}" onclick="selUid='${esc(x.uid)}';renderCelList();"><div style="display:flex;justify-content:space-between;"><b>${esc(x.name)}</b><span class="mono">${x.exotic_score||0}/100</span></div><div class="mono muted" style="font-size:10.5px;">RA ${Number(x.ra||0).toFixed(3)}° · Dec ${Number(x.dec||0).toFixed(3)}°</div></div>`).join('');
+  const cur = (DATA.celestial_objects || []).find(x => x.uid === selUid);
+  if (cur) {
+    const ra = Number(cur.ra||0), dec = Number(cur.dec||0);
+    const bands = [['CDS/P/DSS2/color','DSS2 Optik'],['CDS/P/2MASS/color','2MASS NIR'],['CDS/P/allWISE/color','AllWISE MIR'],['CDS/P/GALEXGR6_7/NUV','GALEX UV']];
+    document.getElementById('celDossier').innerHTML = `
+      <h2 style="font-family:var(--serif);font-weight:400;margin:0;">${esc(cur.name)}</h2>
+      <div class="mono muted" style="font-size:11.5px;margin:3px 0 8px;">RA ${ra.toFixed(5)}° · Dec ${dec>=0?'+':''}${dec.toFixed(5)}° · Puan: ${cur.exotic_score||0}/100</div>
+      <div>${cur.tic_id?`<a class="alink" href="./exoplanet/?tic=${cur.tic_id}">← Site 1 TESS Dosyası</a>`:''}<a class="alink" href="./superluminal/">Site 3 Süperlüminal Lab →</a><a class="alink" href="https://aladin.cds.unistra.fr/AladinLite/?target=${ra}%20${dec}&fov=0.06" target="_blank">Aladin ↗</a></div>
+      <div class="bands">${bands.map(([h,l])=>`<div class="bcard"><img src="https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=${h}&ra=${ra}&dec=${dec}&fov=0.05&width=220&height=220&format=jpg" loading="lazy" alt="${l}"/><div class="bcap">${l}</div></div>`).join('')}</div>
+      ${(cur.hypotheses||[]).map(h=>`<div class="hyp ${h.strength==='ORTA'?'med':''}"><b>${esc(h.title_tr)}</b> (+${h.points||0})<div class="muted">${esc(h.evidence_tr)}</div></div>`).join('') || `<p class="muted">${esc(cur.summary_tr)}</p>`}`;
   }
+}
 
-  async function pollFleet() {
-    const results = await Promise.all(FLEET_APPS.map(async app => {
-      try {
-        const r = await fetch(`http://127.0.0.1:${app.port}/api/agent-live`);
-        return r.ok ? await r.json() : null;
-      } catch (_e) { return null; }
-    }));
+function renderExo() {
+  const q = (document.getElementById('exoSearch').value || '').toLowerCase().trim();
+  const rows = (DATA.exoplanet_candidates || []).filter(p => !q || `${p.tic_id} ${p.toi_or_signal}`.toLowerCase().includes(q));
+  document.getElementById('exoBody').innerHTML = rows.slice(0, 60).map(p => `<tr class="mono"><td><b>${p.tic_id}</b></td><td>${esc(p.toi_or_signal||'—')}</td><td>${p.period_days!=null?Number(p.period_days).toFixed(3):'—'}</td><td>${p.radius_re!=null?Number(p.radius_re).toFixed(2):'—'}</td><td>${p.snr!=null?Number(p.snr).toFixed(1):'—'}</td><td><span class="badge b-${esc(p.verdict_code)}">${esc(p.verdict_code||'—')}</span></td><td>${p.ai_planet_prob!=null?(Number(p.ai_planet_prob)*100).toFixed(1)+'%':'—'}</td><td><a href="./exoplanet/?tic=${p.tic_id}">Site 1 →</a></td></tr>`).join('');
+}
 
-    const m = (DATA && DATA.meta) || {};
-    const act0 = ((DATA && DATA.activity_stream) || [])[0] || {};
-    const cloudCard = `<div class="fcard">
-      <div class="fcard-head">
-        <a href="https://www.kaggle.com/code/ecesuaslan/cosmos-evolving-ai-v2" target="_blank" style="font-weight:700;font-size:12.5px;">Bulut · Kaggle ↔ GitHub</a>
-        <span class="badge ${m.active_kaggle_status==='RUNNING' ? 'b-ok' : 'b-warn'}">${esc(m.active_kaggle_status || 'HAZIR')}</span>
-      </div>
-      <div style="font-size:12px;font-weight:600;">${esc(m.active_kaggle_kernel || 'cosmos-evolving-ai-v2')}</div>
-      <div class="mono muted" style="font-size:10.5px;">7/24 Röle · ${esc((DATA && DATA.updated_at_utc) || '—')}</div>
-      <div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(act0.finding_tr || 'GitHub Pages aktif')}</div>
-    </div>`;
+function renderInstBar() {
+  const ic = DATA.institution_counts || {};
+  document.getElementById('instBar').innerHTML = `<span class="chip ${instF==='ALL'?'active':''}" onclick="instF='ALL';renderInstBar();renderLit();">Tümü</span>` +
+    Object.keys(ic).slice(0, 10).map(k => `<span class="chip ${instF===k?'active':''}" onclick="instF='${esc(k)}';renderInstBar();renderLit();">${esc(k)} (${ic[k]})</span>`).join('');
+}
 
-    document.getElementById('fleetGrid').innerHTML =
-      FLEET_APPS.map((a, i) => renderFleetCardHtml(a, results[i])).join('') + cloudCard;
+function renderLit() {
+  const q = (document.getElementById('litSearch').value || '').toLowerCase().trim();
+  const rows = (DATA.literature_papers || []).filter(p => (instF==='ALL'||(p.institution_tags||[]).includes(instF)) && (!q||`${p.title} ${(p.authors||[]).join(' ')}`.toLowerCase().includes(q)));
+  document.getElementById('litBody').innerHTML = rows.slice(0, 60).map(p => `<tr><td class="mono">${esc(p.date||'')}</td><td><a href="${esc(p.url||'#')}" target="_blank"><b>${esc(p.title)}</b></a><div class="muted" style="font-size:11px;">${esc((p.authors||[]).join(', '))}</div></td><td>${(p.institution_tags||[]).map(t=>`<span class="badge">${esc(t)}</span>`).join(' ')}</td><td class="mono">${p.cited_by||0}</td></tr>`).join('');
+}
 
-    const d8770 = results[1];
-    if (d8770) {
-      const tgt = d8770.current_target || d8770.last_completed;
-      if (tgt) {
-        document.getElementById('spTitle').innerText = tgt.name || '—';
-        document.getElementById('spCoords').innerText = tgt.coords_label || '—';
-        if (tgt.ra != null && tgt.dec != null) {
-          const bands = [['dss2','DSS2'],['2mass','2MASS'],['allwise','WISE'],['galex','GALEX']];
-          const sig = `${Number(tgt.ra).toFixed(4)}_${Number(tgt.dec).toFixed(4)}`;
-          const bEl = document.getElementById('spBands');
-          if (bEl.dataset.sig !== sig) {
-            bEl.dataset.sig = sig;
-            bEl.innerHTML = bands.map(([b, lbl]) => {
-              const url = IS_LOCAL
-                ? `/api/sky-band?ra=${tgt.ra}&dec=${tgt.dec}&band=${b}`
-                : `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=${{dss2:'CDS/P/DSS2/color','2mass':'CDS/P/2MASS/color',allwise:'CDS/P/allWISE/color',galex:'CDS/P/GALEXGR6_7/NUV'}[b]}&ra=${tgt.ra}&dec=${tgt.dec}&fov=0.05&width=160&height=160&format=jpg`;
-              return `<div class="sp-b"><img src="${url}" alt="${lbl}" loading="lazy"/><span>${lbl}</span></div>`;
-            }).join('');
-          }
-        }
-      }
-      const st = d8770.current_step || {};
-      document.getElementById('spStage').innerText = st.stage_title_tr || '—';
-      document.getElementById('spStep').innerText = `Adım ${st.step_index || 0}/${st.step_total || 6} (%${st.progress_pct || 0})`;
-      document.getElementById('spProgFill').style.width = `${st.progress_pct || 0}%`;
-      document.getElementById('spSite').innerText = st.site_domain || '—';
-      document.getElementById('spDetail').innerText = st.detail_tr || '—';
-      document.getElementById('spFeed').innerHTML = (d8770.recent_events || []).slice(0, 12).map(e => {
-        const tm = (e.ts_utc || '').split(' ')[1] || '';
-        return `<div class="sp-ev">
-          <span class="mono muted">${tm}</span>
-          <span class="mono" style="color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(e.site_domain)}</span>
-          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><b>${esc(e.target)}</b> — ${esc(e.detail_tr)}</span>
-          <span class="mono muted" style="text-align:right;">${e.latency_ms != null ? e.latency_ms + 'ms' : ''}</span>
-        </div>`;
-      }).join('') || '<div class="muted">İlk adım bekleniyor...</div>';
+function drawCloudCharts() {
+  if (!DATA || !window.Plotly) return;
+  const ic = DATA.institution_counts || {};
+  Plotly.newPlot('plotInst', [{ x: Object.keys(ic).slice(0,10), y: Object.values(ic).slice(0,10), type: 'bar', marker: { color: '#1d3557' } }], { title: 'Kurum Bazlı Literatür', paper_bgcolor: '#fff', plot_bgcolor: '#fff', margin: { t: 38, r: 14, b: 56, l: 44 } }, { responsive: true });
+  const hist = (DATA.ai_evolution || {}).history || [];
+  if (hist.length) Plotly.newPlot('plotEvo', [{ x: hist.map(h=>h.completed_at_utc), y: hist.map(h=>Number(h.roc_auc_cv5||0)*100), mode: 'lines+markers', line: { color: '#1c6b48' } }], { title: 'AI Evrim Eğrisi (ROC-AUC %)', paper_bgcolor: '#fff', plot_bgcolor: '#fff', margin: { t: 38, r: 14, b: 56, l: 48 } }, { responsive: true });
+}
 
-      if (d8770.last_completed && document.getElementById('spFollowCheck').checked && d8770.last_completed.id !== lastSpDone) {
-        lastSpDone = d8770.last_completed.id;
-        selUid = 'cosmos_' + d8770.last_completed.id;
-        if (DATA) renderCelList();
-      }
-    }
-  }
-  pollFleet();
-  setInterval(pollFleet, 2000);
+async function pollLiveState() {
+  try {
+    const r = await fetch((isHttp ? RAW_LIVE : './live_state.json') + '?t=' + Date.now());
+    if (r.ok) { LIVE = await r.json(); renderAll(); }
+  } catch (_e) {}
+}
+
+async function pollGitHubActions() {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/actions/runs?per_page=1`);
+    if (!r.ok) return;
+    const run = ((await r.json()).workflow_runs || [])[0];
+    if (!run) return;
+    const active = run.status === 'in_progress' || run.status === 'queued';
+    document.getElementById('ghDot').className = 'pulse' + (active ? '' : ' wait');
+    document.getElementById('tickerText').innerText = active
+      ? `7/24 BULUT CANLI ÇALIŞIYOR — ${run.name} (${run.status})`
+      : `Son 3-site bulut turu: ${run.conclusion || run.status} · ${run.updated_at.slice(11,19)} UTC · Aktarım zinciri aktif`;
+    document.getElementById('countdownLbl').innerText = `Sonraki otomatik tur: ~${20 - (new Date().getUTCMinutes() % 20)} dk`;
+  } catch (_e) {}
+}
+
+function tickMicro() {
+  if (!obsRun || !DATA) return;
+  const list = DATA.celestial_objects || [];
+  if (!list.length) return;
+  const t = list[obsIdx % list.length]; obsIdx++;
+  const ra = Number(t.ra || 0), dec = Number(t.dec || 0);
+  document.getElementById('spTitle').innerText = t.name;
+  document.getElementById('spCoords').innerText = `RA ${ra.toFixed(4)}° · Dec ${dec>=0?'+':''}${dec.toFixed(4)}°`;
+  const u = h => `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=${h}&ra=${ra}&dec=${dec}&fov=0.05&width=120&height=120&format=jpg`;
+  document.getElementById('im2mass').src = u('CDS/P/2MASS/color');
+  document.getElementById('imWise').src = u('CDS/P/allWISE/color');
+  document.getElementById('imGalex').src = u('CDS/P/GALEXGR6_7/NUV');
+  const img = new Image(); img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    const ctx = document.getElementById('cvDss').getContext('2d');
+    ctx.drawImage(img, 0, 0, 96, 96);
+    try {
+      const px = ctx.getImageData(24, 24, 48, 48).data;
+      let sum = 0, mx = 0;
+      for (let i = 0; i < px.length; i += 4) { const l = 0.3*px[i]+0.59*px[i+1]+0.11*px[i+2]; sum += l; if (l > mx) mx = l; }
+      const mean = sum / (px.length / 4);
+      document.getElementById('spPx').innerText = `Canlı DSS2 ölçümü: ort=${mean.toFixed(0)} · pik=${mx.toFixed(0)} (${(mx/Math.max(1,mean)).toFixed(1)}× kontrast)`;
+    } catch (_e) {}
+  };
+  img.src = u('CDS/P/DSS2/color');
+}
+
+loadInitial();
+setInterval(pollLiveState, 12000);
+setInterval(pollGitHubActions, 15000);
+setInterval(tickMicro, 5500);
 </script>
 </body>
 </html>

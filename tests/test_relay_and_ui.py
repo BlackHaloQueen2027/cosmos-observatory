@@ -72,7 +72,7 @@ def test_webapp_live_activity_and_ui_endpoints():
     client = TestClient(app)
     r_home = client.get("/")
     assert r_home.status_code == 200
-    assert "Canlı AI İzleyici" in r_home.text
+    assert "3-Site İş Akışı" in r_home.text
     r_health = client.get("/health")
     assert r_health.status_code == 200
     r_live = client.get("/api/live-activity")
@@ -88,3 +88,21 @@ def test_webapp_live_activity_and_ui_endpoints():
     assert ag["app_id"] == "cosmos_anomaly_engine"
     assert ag["port"] == 8770
     assert "recent_events" in ag and "current_target" in ag and "current_step" in ag
+
+
+def test_three_independent_online_sites_have_zero_localhost_links():
+    docs = Path(__file__).resolve().parent.parent / "docs"
+    for rel in ("index.html", "exoplanet/index.html", "superluminal/index.html"):
+        p = docs / rel
+        assert p.exists(), f"Missing online site: {p}"
+        html = p.read_text(encoding="utf-8")
+        assert "127.0.0.1" not in html, f"Found localhost link in {rel}"
+        assert "localhost" not in html, f"Found localhost reference in {rel}"
+
+    for jname in ("live_state.json", "catalog.json", "exoplanet_data.json", "superluminal_data.json"):
+        jp = docs / jname
+        assert jp.exists(), f"Missing JSON pack: {jp}"
+        data = json.loads(jp.read_text(encoding="utf-8"))
+        assert isinstance(data, dict)
+        assert jp.stat().st_size < 5 * 1024 * 1024
+

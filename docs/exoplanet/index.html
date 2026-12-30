@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Site 1 · TESS Ötegezegen &amp; 10'lu Çürütme Gözlemevi (7/24 Online)</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --paper:#f6f4ef; --sheet:#fff; --soft:#faf9f5; --ink:#161614; --mid:#4a4944; --muted:#76746d;
+      --rule:#dedad0; --rule2:#c6c1b4; --navy:#1d3557;
+      --pass:#1c6b48; --pass-bg:#edf7f1; --warn:#8f5512; --warn-bg:#fdf6e9; --fail:#9e2a2b; --fail-bg:#fceded;
+      --serif:Georgia,"Times New Roman",serif; --sans:"Segoe UI",-apple-system,BlinkMacSystemFont,sans-serif; --mono:Consolas,Menlo,monospace;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13.5px;line-height:1.5}
+    .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+    .muted{color:var(--muted)}
+    a{color:var(--navy);text-decoration:none} a:hover{text-decoration:underline}
+
+    .rail{background:#161614;color:#e6e2d8;font-family:var(--mono);font-size:11px;padding:7px 24px}
+    .rail-in{max-width:1440px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+    .rail a{color:#d8d3c5;padding:3px 8px;border-radius:2px}
+    .rail a:hover,.rail a.here{color:#fff;background:rgba(255,255,255,0.16);text-decoration:none}
+
+    .cloud-bar{background:#eef2f7;border-bottom:1px solid #cbd5e1;padding:7px 24px;font-size:12px;color:var(--navy)}
+    .cb-in{max-width:1440px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+    .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pass);margin-right:6px}
+    .dot.wait{background:var(--warn)}
+
+    .masthead{background:var(--sheet);border-bottom:1px solid var(--rule);padding:16px 24px}
+    .mh-in{max-width:1440px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px}
+    .kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:0.11em;text-transform:uppercase;color:var(--muted)}
+    h1{font-family:var(--serif);font-size:24px;font-weight:400;margin:2px 0}
+    .kpi-strip{display:flex;gap:16px;flex-wrap:wrap}
+    .kpi{border-left:2px solid var(--rule2);padding-left:10px}
+    .kpi .v{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--navy);line-height:1.1}
+    .kpi .k{font-family:var(--mono);font-size:10px;text-transform:uppercase;color:var(--muted)}
+
+    .nav{background:var(--soft);border-bottom:1px solid var(--rule);padding:0 24px}
+    .nav-in{max-width:1440px;margin:0 auto;display:flex;gap:2px;flex-wrap:wrap}
+    .ntab{padding:10px 15px;font-size:13px;color:var(--mid);cursor:pointer;border-bottom:2px solid transparent;user-select:none}
+    .ntab.active{color:var(--navy);font-weight:600;background:var(--sheet);border-bottom-color:var(--navy)}
+
+    main{max-width:1440px;margin:18px auto 48px;padding:0 24px}
+    @media(max-width:960px){.rail,.cloud-bar,.masthead,.nav,main{padding-left:12px;padding-right:12px}}
+    .view{display:none} .view.active{display:block}
+    .panel{background:var(--sheet);border:1px solid var(--rule);border-radius:3px}
+    .phead{padding:10px 14px;border-bottom:1px solid var(--rule);background:var(--soft);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .ptitle{font-family:var(--mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--mid);font-weight:600}
+
+    .micro{display:grid;grid-template-columns:250px 1.1fr 1.2fr;border:1px solid var(--rule-strong, var(--rule2));background:var(--sheet);margin-bottom:16px}
+    @media(max-width:980px){.micro{grid-template-columns:1fr}}
+    .mcol{padding:12px 14px;border-right:1px solid var(--rule)} .mcol:last-child{border-right:none}
+    .thumb-wrap{display:flex;gap:10px;align-items:center}
+    canvas.live-cv{width:76px;height:76px;background:#141413;border:1px solid var(--ink);flex-shrink:0}
+    .prog-bg{height:6px;background:#e8e4da;border-radius:3px;overflow:hidden;margin:6px 0}
+    .prog-fill{height:100%;background:var(--navy);transition:width 0.3s}
+    .ev-row{display:grid;grid-template-columns:62px 128px 1fr;gap:8px;padding:3px 0;border-bottom:1px dashed var(--rule);font-size:11.5px}
+
+    .handoff-strip{background:var(--soft);border:1px solid var(--rule);padding:9px 12px;margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px}
+    .badge{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:600;padding:2px 6px;border-radius:2px;border:1px solid var(--rule2);background:var(--soft);color:var(--mid);white-space:nowrap}
+    .b-ok,.b-STRONG_PLANET_CANDIDATE,.b-PASS{color:var(--pass);background:var(--pass-bg);border-color:#b7dcc8}
+    .b-warn,.b-AMBIGUOUS_CANDIDATE,.b-WARN,.b-KUYRUKTA{color:var(--warn);background:var(--warn-bg);border-color:#ebd0a7}
+    .b-fail,.b-REFUTED_ECLIPSING_BINARY,.b-REFUTED_DATA_ARTIFACT,.b-FAIL,.b-CONTAMINANT_RISK{color:var(--fail);background:var(--fail-bg);border-color:#e4b7b7}
+
+    .bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:12px}
+    .chip{padding:4px 9px;font-size:12px;border:1px solid var(--rule2);border-radius:2px;background:var(--sheet);color:var(--mid);cursor:pointer}
+    .chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+    input,button{font-family:var(--sans);font-size:12.5px;padding:6px 10px;border:1px solid var(--rule2);border-radius:3px;background:var(--sheet);color:var(--ink)}
+    button{cursor:pointer} button:hover{background:var(--soft)} button.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+
+    .md{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:start}
+    @media(max-width:1020px){.md{grid-template-columns:1fr}}
+    .clist{max-height:680px;overflow-y:auto}
+    .crow{padding:10px 13px;border-bottom:1px solid var(--rule);cursor:pointer}
+    .crow:hover{background:var(--soft)} .crow.sel{background:#eef2f7;border-left:3px solid var(--navy);padding-left:10px}
+    .dossier{background:var(--sheet);border:1px solid var(--rule);padding:20px 24px}
+    .plate{display:grid;grid-template-columns:172px 1fr;gap:16px;background:var(--soft);border:1px solid var(--rule);padding:12px;margin:12px 0}
+    @media(max-width:680px){.plate{grid-template-columns:1fr}}
+    .sky-box{position:relative;width:168px;height:168px;background:#141413;border:1px solid var(--ink)}
+    .sky-box img{width:100%;height:100%;object-fit:cover;display:block}
+    .sky-box svg{position:absolute;inset:0;pointer-events:none}
+    .metrics{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:14px 0}
+    @media(max-width:720px){.metrics{grid-template-columns:repeat(2,1fr)}}
+    .mc{padding:10px 12px;border-right:1px solid var(--rule)} .mc:last-child{border-right:none}
+    .mc .l{font-family:var(--mono);font-size:10px;text-transform:uppercase;color:var(--muted)}
+    .mc .v{font-family:var(--mono);font-size:17px;font-weight:700;margin-top:2px}
+    table{width:100%;border-collapse:collapse;font-size:12.5px}
+    th{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;color:var(--muted);text-align:left;padding:7px 9px;border-bottom:1px solid var(--ink);background:var(--soft)}
+    td{padding:7px 9px;border-bottom:1px solid var(--rule);vertical-align:top}
+    .plot-box{border:1px solid var(--rule);background:#fff;min-height:320px;padding:4px}
+    .alink{display:inline-block;font-size:12px;padding:4px 9px;border:1px solid var(--rule2);border-radius:3px;background:var(--sheet);color:var(--navy);margin:2px 4px 2px 0}
+    .alink.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+  </style>
+</head>
+<body>
+  <div class="rail">
+    <div class="rail-in">
+      <span>7/24 ONLINE UZAY GÖZLEMEVİ AĞI · SITE 1 ➔ SITE 2 ➔ SITE 3 ➔ KAGGLE AI</span>
+      <div>
+        <a href="../exoplanet/" class="here">Site 1 · TESS Ötegezegen &amp; 10'lu Çürütme</a>
+        <a href="../">Site 2 · Çoklu-Uydu &amp; İş Akışı Merkezi</a>
+        <a href="../superluminal/">Site 3 · Süperlüminal &amp; Çift-Görüntü Lab</a>
+        <a href="https://www.kaggle.com/code/ecesuaslan/cosmos-evolving-ai-v2" target="_blank">Kaggle AI ↗</a>
+        <a href="https://github.com/BlackHaloQueen2027/cosmos-observatory/actions" target="_blank">Bulut Akışı ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="cloud-bar">
+    <div class="cb-in">
+      <div class="mono"><span id="ghDot" class="dot"></span><span id="ghStatus">Bulut iş akışı durumu kontrol ediliyor...</span></div>
+      <div class="mono" style="display:flex;gap:10px;align-items:center;">
+        <span id="countdownLbl">Sonraki otomatik tur: —</span>
+        <button id="btnPauseObs" onclick="toggleBrowserObs()" style="padding:2px 8px;font-size:11px;">Canlı Tarayıcı Gözlemini Duraklat</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="masthead">
+    <div class="mh-in">
+      <div>
+        <div class="kicker">Site 1 / 3 · NASA TESS Fotometri Arşivi · ExoFOP · Gaia DR3 · 10 Maddelik Çürütme</div>
+        <h1>TESS Ötegezegen Avcısı ve Çürütme Gözlemevi</h1>
+        <p class="muted" style="margin:2px 0 0;font-size:12.5px;" id="subInfo">7/24 online çalışır; şüpheli ve güçlü adayları otomatik olarak Site 2'ye aktarır ve Site 3'ten geri besleme alır.</p>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi"><div class="v" id="kDossiers">—</div><div class="k">Tam Dosya</div></div>
+        <div class="kpi"><div class="v" id="kCands">—</div><div class="k">Toplam Aday</div></div>
+        <div class="kpi"><div class="v" id="kQ12">—</div><div class="k">Site 2 Kuyruğu</div></div>
+        <div class="kpi"><div class="v" id="kFb">—</div><div class="k">Site 3 Teyit</div></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav">
+    <div class="nav-in">
+      <div class="ntab active" onclick="showTab('catalog',this)">1. Yıldız Kataloğu &amp; 10'lu Çürütme Dosyası</div>
+      <div class="ntab" onclick="showTab('workflow',this)">2. Siteler Arası Aktarım &amp; Site 3 Geri Besleme</div>
+      <div class="ntab" onclick="showTab('skymap',this)">3. Etkileşimli Gökyüzü Haritası (RA/Dec)</div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Live Site 1 Online Agent Microscope -->
+    <div class="micro">
+      <div class="mcol">
+        <div class="ptitle" style="margin-bottom:6px;">Canlı Tarayıcı + Bulut Mikroskobu</div>
+        <div class="thumb-wrap">
+          <canvas id="liveCanvas" class="live-cv" width="96" height="96"></canvas>
+          <div style="min-width:0;">
+            <div id="liveTgt" style="font-weight:700;font-size:13px;">Yükleniyor...</div>
+            <div id="liveCoords" class="mono muted" style="font-size:10.5px;">—</div>
+            <div id="livePxStat" class="mono" style="font-size:10.5px;color:var(--navy);margin-top:3px;">CDS HiPS piksel ölçümü...</div>
+          </div>
+        </div>
+      </div>
+      <div class="mcol">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span id="agStage" style="font-weight:600;font-size:12.5px;">—</span>
+          <span id="agStep" class="mono" style="font-size:11px;color:var(--navy);">0/4</span>
+        </div>
+        <div class="prog-bg"><div id="agProg" class="prog-fill" style="width:0%"></div></div>
+        <div class="mono muted" style="font-size:11px;">Aktif Site/Arşiv: <b id="agDom">—</b></div>
+        <div id="agFind" style="font-size:11.5px;margin-top:2px;">—</div>
+      </div>
+      <div class="mcol" style="padding-top:8px;padding-bottom:8px;">
+        <div class="ptitle" style="margin-bottom:4px;">Anlık Site 1 Adım Akışı</div>
+        <div id="agFeed" style="max-height:92px;overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <div class="handoff-strip" id="handoffStrip"><b>İş Akışı:</b> Yükleniyor...</div>
+
+    <!-- TAB 1 -->
+    <section id="v-catalog" class="view active">
+      <div class="bar">
+        <span class="chip active" onclick="setF('ALL',this)">Tümü</span>
+        <span class="chip" onclick="setF('STRONG',this)">Güçlü Aday</span>
+        <span class="chip" onclick="setF('NOVEL',this)">Kayıtsız / Yeni Aday</span>
+        <span class="chip" onclick="setF('HZ',this)">Yaşanabilir Bölge</span>
+        <span class="chip" onclick="setF('REFUTED',this)">Çürütülen</span>
+        <input id="qBox" placeholder="TIC, TOI veya yıldız ara..." oninput="renderList()" style="width:230px;margin-left:auto;" />
+        <button class="primary" onclick="exportCsv()">CSV İndir</button>
+      </div>
+      <div class="md">
+        <div class="panel">
+          <div class="phead"><span class="ptitle">TESS Yıldız Dosyaları</span><span id="cntLbl" class="mono muted" style="font-size:11px;">0</span></div>
+          <div id="starList" class="clist"></div>
+        </div>
+        <div id="dossierBox" class="dossier"><div class="muted" style="padding:36px;text-align:center;">Soldan bir yıldız seçin.</div></div>
+      </div>
+    </section>
+
+    <!-- TAB 2 -->
+    <section id="v-workflow" class="view">
+      <div class="panel">
+        <div class="phead"><span class="ptitle">Site 1 ➔ Site 2 Aktarımları ve Site 3 ➔ Site 1 Fiziksel Geri Beslemeleri</span></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Zaman (UTC)</th><th>Yön</th><th>Hedef</th><th>Ölçüm</th><th>Neden / Geri Besleme</th><th>Bağlantı</th></tr></thead>
+            <tbody id="wfBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3 -->
+    <section id="v-skymap" class="view">
+      <div class="panel" style="padding:14px;">
+        <div id="skyMapPlot" class="plot-box" style="min-height:460px;"></div>
+      </div>
+    </section>
+  </main>
+
+<script>
+const REPO = 'BlackHaloQueen2027/cosmos-observatory';
+const RAW_LIVE = `https://raw.githubusercontent.com/${REPO}/main/docs/live_state.json`;
+const isHttp = location.protocol.startsWith('http');
+let D = null, LIVE = null, selTic = null, curFilter = 'ALL', obsRunning = true, obsIdx = 0;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+function showTab(id, el) {
+  document.querySelectorAll('.ntab').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('v-' + id).classList.add('active');
+  if (id === 'skymap') drawSkyMap();
+}
+
+function setF(f, el) {
+  curFilter = f;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+
+async function loadInitial() {
+  const r = await fetch('../exoplanet_data.json?t=' + Date.now());
+  D = await r.json();
+  const params = new URLSearchParams(location.search);
+  const qTic = params.get('tic');
+  if (qTic && D.exoplanet_dossiers && D.exoplanet_dossiers[qTic]) selTic = qTic;
+  renderAll();
+  pollLiveState();
+  pollGitHubActions();
+  tickBrowserMicroscope();
+}
+
+function renderAll() {
+  if (!D) return;
+  const c = (LIVE && LIVE.counts) || D.counts || {};
+  const dos = D.exoplanet_dossiers || {};
+  document.getElementById('kDossiers').innerText = Object.keys(dos).length;
+  document.getElementById('kCands').innerText = c.exoplanets_total ?? (D.exoplanet_candidates || []).length;
+  document.getElementById('kQ12').innerText = ((LIVE && LIVE.cross_site_workflow && LIVE.cross_site_workflow.queue_1_to_2) || D.queue_1_to_2 || []).length;
+  document.getElementById('kFb').innerText = Object.keys(D.feedback_3_to_1 || {}).length;
+  document.getElementById('subInfo').innerText = `Son güncelleme: ${(LIVE && LIVE.updated_at_utc) || D.updated_at_utc || '—'} · 7/24 online · Şüpheli ve güçlü adaylar otomatik olarak Site 2'ye aktarılır.`;
+
+  const ag = (LIVE && LIVE.online_agents && LIVE.online_agents.site1_exoplanet) || D.online_agent || {};
+  document.getElementById('agStage').innerText = ag.stage_tr || 'Hazır';
+  document.getElementById('agStep').innerText = `${ag.step_index || 0}/${ag.step_total || 4}`;
+  document.getElementById('agProg').style.width = `${Math.round(((ag.step_index || 0) / Math.max(1, ag.step_total || 4)) * 100)}%`;
+  document.getElementById('agDom').innerText = ag.current_domain || 'exofop.ipac.caltech.edu';
+  document.getElementById('agFind').innerText = ag.last_finding_tr || '—';
+  const steps = (ag.recent_steps || []).slice(0, 8);
+  document.getElementById('agFeed').innerHTML = steps.map(s =>
+    `<div class="ev-row"><span class="mono muted">${esc((s.ts_utc||'').split(' ')[1]||'')}</span><span class="mono" style="color:var(--navy);overflow:hidden;text-overflow:ellipsis;">${esc(s.domain)}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><b>${esc(s.target)}</b> — ${esc(s.finding_tr)}</span></div>`
+  ).join('') || '<div class="muted" style="font-size:11.5px;">İlk bulut adımı bekleniyor...</div>';
+
+  const hs = (LIVE && LIVE.cross_site_workflow && LIVE.cross_site_workflow.handoff_history || D.handoffs || []).slice(0, 4);
+  document.getElementById('handoffStrip').innerHTML = '<b>Canlı Siteler Arası Akış:</b> ' + (hs.map(h =>
+    `<a class="badge ${h.status==='KUYRUKTA'?'b-warn':'b-ok'}" href="${esc(h.link_path ? h.link_path.replace('./','../') : '../')}">${esc(h.from_site)} ➔ ${esc(h.to_site)}: ${esc(h.target_name)}</a>`
+  ).join(' ') || '<span class="muted">Aktarım bekleniyor.</span>');
+
+  renderList();
+  renderWfTable();
+}
+
+function getFilteredDossiers() {
+  const q = (document.getElementById('qBox').value || '').toLowerCase().trim();
+  const dos = Object.values((D && D.exoplanet_dossiers) || {});
+  return dos.filter(x => {
+    const c0 = (x.candidates || [])[0] || {};
+    const s0 = c0.signal || {};
+    const nov = (c0.novelty_info || {}).novelty_label_tr || '';
+    if (curFilter === 'STRONG' && c0.verdict_code !== 'STRONG_PLANET_CANDIDATE') return false;
+    if (curFilter === 'NOVEL' && !nov.toLowerCase().includes('kayıtsız') && !nov.toLowerCase().includes('doğrulanmamış')) return false;
+    if (curFilter === 'HZ' && !(s0.hz_class || '').toLowerCase().includes('yaşanabilir')) return false;
+    if (curFilter === 'REFUTED' && !(c0.verdict_code || '').startsWith('REFUTED')) return false;
+    if (q && !`${x.tic_id} ${x.label} ${s0.signal_id || ''} ${x.summary_tr || ''}`.toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a, b) => {
+    const sa = ((a.candidates || [])[0] || {}).vetting_score || 0;
+    const sb = ((b.candidates || [])[0] || {}).vetting_score || 0;
+    return sb - sa;
+  });
+}
+
+function renderList() {
+  const items = getFilteredDossiers();
+  document.getElementById('cntLbl').innerText = `${items.length} yıldız`;
+  if (!selTic && items.length) selTic = String(items[0].tic_id);
+  document.getElementById('starList').innerHTML = items.map(x => {
+    const c0 = (x.candidates || [])[0] || {};
+    const s0 = c0.signal || {};
+    const fb = x.site3_feedback || (D.feedback_3_to_1 || {})[String(x.tic_id)];
+    return `<div class="crow ${String(x.tic_id)===String(selTic)?'sel':''}" onclick="selTic='${x.tic_id}';renderList();">
+      <div style="display:flex;justify-content:space-between;gap:6px;"><b>${esc(x.label || 'TIC ' + x.tic_id)}</b><span class="mono"><b>${c0.vetting_score ?? 0}</b>/100</span></div>
+      <div style="margin-top:4px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+        <span class="badge b-${esc(c0.verdict_code||'NO_SIGNAL')}">${esc(c0.verdict_code||'SİNYAL YOK')}</span>
+        ${s0.period_days ? `<span class="mono muted" style="font-size:11px;">${Number(s0.period_days).toFixed(2)}g · ${Number(s0.radius_rearth||0).toFixed(1)}R⊕</span>` : ''}
+        ${fb ? `<span class="badge ${fb.verdict_code==='CONTAMINANT_RISK'?'b-fail':'b-ok'}">S3✓</span>` : ''}
+      </div>
+    </div>`;
+  }).join('') || '<div class="muted" style="padding:18px;">Sonuç bulunamadı.</div>';
+  const cur = (D && D.exoplanet_dossiers || {})[String(selTic)];
+  if (cur) renderDossier(cur);
+}
+
+function renderDossier(x) {
+  const st = x.stellar || {};
+  const ra = Number(st.ra || 0), dec = Number(st.dec || 0);
+  const c0 = (x.candidates || [])[0] || {};
+  const s = c0.signal || {};
+  const fu = c0.followup || {};
+  const fb = x.site3_feedback || (D.feedback_3_to_1 || {})[String(x.tic_id)];
+  const dss = `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS/P/DSS2/color&ra=${ra}&dec=${dec}&fov=0.05&width=260&height=260&format=jpg`;
+  const m2 = `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS/P/2MASS/color&ra=${ra}&dec=${dec}&fov=0.05&width=260&height=260&format=jpg`;
+
+  document.getElementById('dossierBox').innerHTML = `
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--rule);padding-bottom:12px;">
+      <div>
+        <h2 style="font-family:var(--serif);font-weight:400;margin:0;font-size:22px;">${esc(x.label || 'TIC ' + x.tic_id)}</h2>
+        <div class="mono muted" style="font-size:11.5px;margin-top:3px;">Sektör ${(x.sectors||[]).join(', ')||'—'} · Tmag ${st.tmag ?? '—'} · Teff ${st.teff ? Math.round(st.teff)+' K':'—'} · RUWE ${x.gaia_ruwe ?? '—'}</div>
+      </div>
+      <div style="text-align:right;">
+        <span class="badge b-${esc(c0.verdict_code||'NO_SIGNAL')}" style="font-size:11px;padding:4px 8px;">${esc(c0.verdict_tr || c0.verdict_code || 'SİNYAL YOK')}</span>
+        <div class="mono muted" style="font-size:11.5px;margin-top:3px;">Puan: <b>${c0.vetting_score ?? 0}/100</b></div>
+      </div>
+    </div>
+
+    ${fb ? `<div style="margin:10px 0;padding:8px 12px;border-left:3px solid ${fb.verdict_code==='CONTAMINANT_RISK'?'var(--fail)':'var(--pass)'};background:var(--soft);font-size:12.5px;"><b>Site 3 Süperlüminal / Arka Plan Geri Beslemesi:</b> ${esc(fb.label_tr)} (Jet: ${fb.jet_score}, Yankı: ${fb.echo_score}, 180° Çift: ${fb.antiparallel_pairs})</div>` : ''}
+
+    <div class="plate">
+      <div class="sky-box">
+        <img src="${dss}" alt="DSS2" id="plImg" />
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="11.6" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="0.6" stroke-dasharray="2,2"/><line x1="50" y1="34" x2="50" y2="44" stroke="#fff" stroke-width="0.6"/><line x1="50" y1="56" x2="50" y2="66" stroke="#fff" stroke-width="0.6"/><line x1="34" y1="50" x2="44" y2="50" stroke="#fff" stroke-width="0.6"/><line x1="56" y1="50" x2="66" y2="50" stroke="#fff" stroke-width="0.6"/></svg>
+      </div>
+      <div>
+        <div class="ptitle">Gerçek Gökyüzü Plakası &amp; Siteler Arası Köprüler</div>
+        <div class="mono" style="font-size:12px;margin:4px 0;">RA ${ra.toFixed(5)}° · Dec ${dec>=0?'+':''}${dec.toFixed(5)}° ${st.distance_pc ? '· ' + Number(st.distance_pc).toFixed(1) + ' pc (' + (Number(st.distance_pc)*3.26156).toFixed(0) + ' ly)' : ''}</div>
+        <div style="margin:6px 0;">
+          <button onclick="document.getElementById('plImg').src='${dss}'">DSS2 Optik</button>
+          <button onclick="document.getElementById('plImg').src='${m2}'">2MASS Kızılötesi</button>
+        </div>
+        <div>
+          <a class="alink pri" href="../?uid=cosmos_tic_${x.tic_id}">Site 2'de Çoklu-Uydu İncele →</a>
+          <a class="alink" href="https://exofop.ipac.caltech.edu/tess/target.php?id=${x.tic_id}" target="_blank">NASA ExoFOP ↗</a>
+          <a class="alink" href="https://aladin.cds.unistra.fr/AladinLite/?target=${ra}%20${dec}&fov=0.06" target="_blank">Aladin ↗</a>
+        </div>
+      </div>
+    </div>
+
+    ${s.period_days ? `<div class="metrics">
+      <div class="mc"><div class="l">Periyot</div><div class="v">${Number(s.period_days).toFixed(4)} g</div></div>
+      <div class="mc"><div class="l">Yarıçap</div><div class="v">${Number(s.radius_rearth||0).toFixed(2)} R⊕</div></div>
+      <div class="mc"><div class="l">Sıcaklık</div><div class="v">${Math.round(s.teq_k||0)} K</div></div>
+      <div class="mc"><div class="l">Derinlik / SNR</div><div class="v">${Math.round(s.depth_ppm||0)} ppm</div><div class="muted" style="font-size:11px;">SNR ${Number(s.snr||0).toFixed(1)}</div></div>
+    </div>` : ''}
+
+    <div id="foldPlot" class="plot-box"></div>
+    <h3 style="font-family:var(--serif);font-weight:400;margin:18px 0 8px;">10 Maddelik Çürütme (Falsification) Raporu</h3>
+    <table><thead><tr><th style="width:90px;">Sonuç</th><th style="width:220px;">Test</th><th style="width:150px;">Ölçüm</th><th>Değerlendirme</th></tr></thead>
+      <tbody>${(c0.vetting_tests||[]).map(t => `<tr><td><span class="badge b-${esc(t.status)}">${esc(t.status)}</span></td><td><b>${esc(t.name_tr)}</b></td><td class="mono">${esc(t.metric_value)}</td><td>${esc(t.explanation_tr)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Test verisi yok.</td></tr>'}</tbody>
+    </table>
+    <div style="margin-top:12px;background:var(--soft);border-left:3px solid var(--navy);padding:9px 12px;font-size:12.5px;">
+      <b>Takip Özeti:</b> ExoFOP ${esc(fu.exofop_status_badge||'—')} · Tahmini Kütle: ${fu.predicted_mass_mearth ?? '—'} M⊕ · RV K: ${fu.rv_k_ms ?? '—'} m/s · JWST TSM: ${fu.jwst_tsm ?? '—'}
+    </div>
+  `;
+
+  const fp = s.folded_plot_compact || {};
+  if ((fp.model_hr || []).length && window.Plotly) {
+    Plotly.newPlot('foldPlot', [
+      { x: fp.dt_hr_bin, y: fp.flux_bin, mode: 'markers', name: 'Katlanmış Ortanca', marker: { color: '#1d3557', size: 6 } },
+      { x: fp.model_hr, y: fp.model_flux, mode: 'lines', name: 'Kenar Karartmalı Model', line: { color: '#9e2a2b', width: 2.2 } }
+    ], {
+      title: `Faz Katlanmış Geçiş — ${s.signal_id || ''}`,
+      paper_bgcolor: '#fff', plot_bgcolor: '#fff', margin: { t: 36, r: 16, b: 40, l: 56 },
+      xaxis: { title: 'Geçiş Merkezine Uzaklık (saat)' }, yaxis: { title: 'Normalize Akı' }
+    }, { responsive: true });
+  }
+}
+
+function renderWfTable() {
+  const rows = (LIVE && LIVE.cross_site_workflow && LIVE.cross_site_workflow.handoff_history) || (D && D.handoffs) || [];
+  document.getElementById('wfBody').innerHTML = rows.map(h => `<tr>
+    <td class="mono" style="font-size:11px;white-space:nowrap;">${esc(h.ts_utc)}</td>
+    <td><span class="badge ${h.status==='GERİ BESLEME'?'b-ok':'b-warn'}">${esc(h.from_site)} ➔ ${esc(h.to_site)}</span></td>
+    <td><b>${esc(h.target_name)}</b></td>
+    <td class="mono">${esc(h.metric_label)}</td>
+    <td>${esc(h.reason_tr)}</td>
+    <td><a href="${esc((h.link_path||'../').replace('./','../'))}">Aç →</a></td>
+  </tr>`).join('') || '<tr><td colspan="6" class="muted">Aktarım kaydı bekleniyor.</td></tr>';
+}
+
+function drawSkyMap() {
+  const dos = Object.values((D && D.exoplanet_dossiers) || {});
+  if (!dos.length || !window.Plotly) return;
+  Plotly.newPlot('skyMapPlot', [{
+    x: dos.map(d => d.stellar.ra), y: dos.map(d => d.stellar.dec),
+    text: dos.map(d => `${d.label || 'TIC ' + d.tic_id} (Puan: ${((d.candidates||[])[0]||{}).vetting_score||0})`),
+    customdata: dos.map(d => String(d.tic_id)),
+    mode: 'markers', marker: { size: 9, color: dos.map(d => (((d.candidates||[])[0]||{}).verdict_code==='STRONG_PLANET_CANDIDATE')?'#1c6b48':'#1d3557'), line:{color:'#fff',width:1} }
+  }], {
+    title: `Site 1 Taranan TESS Yıldızları (${dos.length})`,
+    xaxis: { title: 'RA (°)', range: [360, 0] }, yaxis: { title: 'Dec (°)', range: [-90, 90] },
+    paper_bgcolor: '#fff', plot_bgcolor: '#fff', margin: { t: 40, r: 16, b: 44, l: 50 }
+  }, { responsive: true });
+  document.getElementById('skyMapPlot').on('plotly_click', ev => {
+    if (ev.points && ev.points[0]) {
+      selTic = ev.points[0].customdata;
+      showTab('catalog', document.querySelector('.ntab'));
+      renderList();
+    }
+  });
+}
+
+function exportCsv() {
+  const rows = (D && D.exoplanet_candidates) || [];
+  const head = 'tic_id,toi_or_signal,period_days,radius_re,teq_k,snr,verdict_code,novelty_label_tr';
+  const body = rows.map(r => `${r.tic_id},"${r.toi_or_signal||''}",${r.period_days??''},${r.radius_re??''},${r.teq_k??''},${r.snr??''},"${r.verdict_code||''}","${(r.novelty_label_tr||'').replace(/"/g,"'")}"`).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([head + '\n' + body], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'site1_exoplanet_catalog.csv';
+  a.click();
+}
+
+async function pollLiveState() {
+  try {
+    const r = await fetch((isHttp ? RAW_LIVE : '../live_state.json') + '?t=' + Date.now());
+    if (r.ok) { LIVE = await r.json(); renderAll(); }
+  } catch (_e) {}
+}
+
+async function pollGitHubActions() {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/actions/runs?per_page=1`);
+    if (!r.ok) return;
+    const d = await r.json();
+    const run = (d.workflow_runs || [])[0];
+    if (!run) return;
+    const active = run.status === 'in_progress' || run.status === 'queued';
+    document.getElementById('ghDot').className = 'dot' + (active ? '' : ' wait');
+    document.getElementById('ghStatus').innerText = active
+      ? `BULUT CANLI ÇALIŞIYOR — ${run.name} (${run.status})`
+      : `Son 7/24 bulut turu: ${run.conclusion || run.status} · ${run.updated_at.slice(11,19)} UTC`;
+    const mins = 20 - (new Date().getUTCMinutes() % 20);
+    document.getElementById('countdownLbl').innerText = `Sonraki otomatik tur: ~${mins} dk`;
+  } catch (_e) {}
+}
+
+function toggleBrowserObs() {
+  obsRunning = !obsRunning;
+  document.getElementById('btnPauseObs').innerText = obsRunning ? 'Canlı Tarayıcı Gözlemini Duraklat' : 'Canlı Tarayıcı Gözlemini Başlat';
+}
+
+function tickBrowserMicroscope() {
+  if (!obsRunning || !D) return;
+  const dos = Object.values(D.exoplanet_dossiers || {});
+  if (!dos.length) return;
+  const t = dos[obsIdx % dos.length];
+  obsIdx++;
+  const ra = Number((t.stellar || {}).ra || 0), dec = Number((t.stellar || {}).dec || 0);
+  document.getElementById('liveTgt').innerText = t.label || `TIC ${t.tic_id}`;
+  document.getElementById('liveCoords').innerText = `RA ${ra.toFixed(4)}° · Dec ${dec>=0?'+':''}${dec.toFixed(4)}°`;
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    const cv = document.getElementById('liveCanvas');
+    const ctx = cv.getContext('2d');
+    ctx.drawImage(img, 0, 0, 96, 96);
+    try {
+      const px = ctx.getImageData(24, 24, 48, 48).data;
+      let sum = 0, mx = 0;
+      for (let i = 0; i < px.length; i += 4) { const l = 0.3*px[i]+0.59*px[i+1]+0.11*px[i+2]; sum += l; if (l > mx) mx = l; }
+      const mean = sum / (px.length / 4);
+      document.getElementById('livePxStat').innerText = `Canlı DSS2: ort=${mean.toFixed(0)} · pik=${mx.toFixed(0)} (oran ${(mx/Math.max(1,mean)).toFixed(1)}×)`;
+    } catch (_e) {}
+  };
+  img.src = `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS/P/DSS2/color&ra=${ra}&dec=${dec}&fov=0.05&width=96&height=96&format=jpg`;
+}
+
+loadInitial();
+setInterval(pollLiveState, 12000);
+setInterval(pollGitHubActions, 15000);
+setInterval(tickBrowserMicroscope, 5500);
+</script>
+</body>
+</html>

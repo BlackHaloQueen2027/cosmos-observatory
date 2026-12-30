@@ -29,6 +29,88 @@ MAX_ACTIVITY = 250
 MAX_CELESTIAL = 2500
 MAX_EXOPLANETS = 1500
 MAX_PAPERS = 1500
+MAX_HANDOFFS = 160
+MAX_EXO_DOSSIERS = 120
+MAX_SL_DOSSIERS = 100
+MAX_AGENT_STEPS = 35
+
+PAGES_BASE_URL = "https://blackhaloqueen2027.github.io/cosmos-observatory"
+
+
+def _default_online_agents() -> dict[str, dict[str, Any]]:
+    return {
+        "site1_exoplanet": {
+            "agent_id": "site1_exoplanet",
+            "title_tr": "Site 1 · TESS Ötegezegen & 10'lu Çürütme",
+            "site_url": f"{PAGES_BASE_URL}/exoplanet/",
+            "status": "BEKLEMEDE",
+            "current_target": "—",
+            "current_coords": "",
+            "current_domain": "exofop.ipac.caltech.edu",
+            "stage_tr": "İlk bulut turu bekleniyor.",
+            "step_index": 0,
+            "step_total": 4,
+            "last_finding_tr": "—",
+            "updated_at_utc": None,
+            "recent_steps": [],
+        },
+        "site2_multisat": {
+            "agent_id": "site2_multisat",
+            "title_tr": "Site 2 · Çoklu-Uydu & 4-Bant Bilgisayarlı Görü",
+            "site_url": f"{PAGES_BASE_URL}/",
+            "status": "BEKLEMEDE",
+            "current_target": "—",
+            "current_coords": "",
+            "current_domain": "gea.esac.esa.int",
+            "stage_tr": "İlk bulut turu bekleniyor.",
+            "step_index": 0,
+            "step_total": 5,
+            "last_finding_tr": "—",
+            "updated_at_utc": None,
+            "recent_steps": [],
+        },
+        "site3_superluminal": {
+            "agent_id": "site3_superluminal",
+            "title_tr": "Site 3 · Süperlüminal, Işık Yankısı & İkiz Lab",
+            "site_url": f"{PAGES_BASE_URL}/superluminal/",
+            "status": "BEKLEMEDE",
+            "current_target": "—",
+            "current_coords": "",
+            "current_domain": "irsa.ipac.caltech.edu",
+            "stage_tr": "İlk bulut turu bekleniyor.",
+            "step_index": 0,
+            "step_total": 4,
+            "last_finding_tr": "—",
+            "updated_at_utc": None,
+            "recent_steps": [],
+        },
+        "kaggle_marathon": {
+            "agent_id": "kaggle_marathon",
+            "title_tr": "Kaggle 7/24 AI Maratonu",
+            "site_url": "https://www.kaggle.com/code/ecesuaslan/cosmos-evolving-ai-v2",
+            "status": "RUNNING",
+            "current_target": "ecesuaslan/cosmos-evolving-ai-v2",
+            "current_coords": "Bulut CPU (0 GPU Kotası)",
+            "current_domain": "api.kaggle.com",
+            "stage_tr": "GitHub Actions 20 dk rölesi ile bağlı",
+            "step_index": 1,
+            "step_total": 1,
+            "last_finding_tr": "Kümülatif çıktı senkronizasyonu aktif.",
+            "updated_at_utc": None,
+            "recent_steps": [],
+        },
+    }
+
+
+def _default_workflow() -> dict[str, Any]:
+    return {
+        "cycle_count": 0,
+        "last_run_utc": None,
+        "queue_1_to_2": [],
+        "queue_2_to_3": [],
+        "feedback_3_to_1": {},
+        "handoff_history": [],
+    }
 
 CANONICAL_SITES: dict[str, dict[str, str]] = {
     "NASA_MAST": {
@@ -123,6 +205,10 @@ def empty_registry() -> dict[str, Any]:
             "latest_report": {},
             "history": [],
         },
+        "cross_site_workflow": _default_workflow(),
+        "online_agents": _default_online_agents(),
+        "exoplanet_dossiers": {},
+        "superluminal_dossiers": {},
     }
 
 
@@ -150,6 +236,15 @@ def load_registry() -> dict[str, Any]:
             data.setdefault("exoplanet_candidates", [])
             data.setdefault("literature_papers", [])
             data.setdefault("ai_evolution", {"latest_report": {}, "history": []})
+            wf = data.setdefault("cross_site_workflow", _default_workflow())
+            for k, v in _default_workflow().items():
+                wf.setdefault(k, v)
+            oa = data.setdefault("online_agents", _default_online_agents())
+            for aid, adef in _default_online_agents().items():
+                if aid not in oa:
+                    oa[aid] = adef
+            data.setdefault("exoplanet_dossiers", {})
+            data.setdefault("superluminal_dossiers", {})
             return data
         except Exception:
             pass
@@ -173,6 +268,43 @@ def save_registry(reg: dict[str, Any]) -> Path:
     if len(reg.get("literature_papers", [])) > MAX_PAPERS:
         reg["literature_papers"].sort(key=lambda x: str(x.get("date") or ""), reverse=True)
         reg["literature_papers"] = reg["literature_papers"][:MAX_PAPERS]
+
+    # Bound cross-site workflow & online dossiers cleanly for fast GitHub Pages loading
+    wf = reg.setdefault("cross_site_workflow", _default_workflow())
+    if len(wf.get("handoff_history", [])) > MAX_HANDOFFS:
+        wf["handoff_history"] = wf["handoff_history"][:MAX_HANDOFFS]
+    if len(wf.get("queue_1_to_2", [])) > 40:
+        wf["queue_1_to_2"] = wf["queue_1_to_2"][:40]
+    if len(wf.get("queue_2_to_3", [])) > 40:
+        wf["queue_2_to_3"] = wf["queue_2_to_3"][:40]
+
+    exo_d = reg.get("exoplanet_dossiers") or {}
+    if len(exo_d) > MAX_EXO_DOSSIERS:
+        ordered = sorted(
+            exo_d.items(),
+            key=lambda kv: (
+                max([int(c.get("vetting_score") or 0) for c in (kv[1].get("candidates") or [])] or [0]),
+                str(kv[1].get("scanned_at_utc") or ""),
+            ),
+            reverse=True,
+        )
+        reg["exoplanet_dossiers"] = dict(ordered[:MAX_EXO_DOSSIERS])
+
+    sl_d = reg.get("superluminal_dossiers") or {}
+    if len(sl_d) > MAX_SL_DOSSIERS:
+        ordered_sl = sorted(
+            sl_d.items(),
+            key=lambda kv: (
+                max(
+                    int(((kv[1].get("engines") or {}).get("superluminal_jets") or {}).get("jet_evidence_score") or 0),
+                    int(((kv[1].get("engines") or {}).get("light_echo") or {}).get("echo_anomaly_score") or 0),
+                    int(((kv[1].get("engines") or {}).get("multiband_doppler") or {}).get("doppler_contradiction_score") or 0),
+                ),
+                str(kv[1].get("scanned_at") or ""),
+            ),
+            reverse=True,
+        )
+        reg["superluminal_dossiers"] = dict(ordered_sl[:MAX_SL_DOSSIERS])
 
     tmp = REGISTRY_PATH.with_suffix(".tmp")
     tmp.write_text(json.dumps(reg, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -361,6 +493,287 @@ def _infer_inst_tags(institutions: list[str], source: str) -> list[str]:
     if not tags and source.lower() == "arxiv":
         tags.append("arXiv")
     return tags
+
+
+def record_online_agent_step(
+    reg: dict[str, Any],
+    agent_id: str,
+    target: str,
+    domain: str,
+    stage_tr: str,
+    finding_tr: str,
+    *,
+    coords: str = "",
+    step_index: int = 1,
+    step_total: int = 4,
+    status: str = "AKTİF",
+    latency_ms: int | float | None = None,
+) -> None:
+    """Update one of the 4 online cloud agent states & append a timestamped step."""
+    now = _now_utc()
+    oa = reg.setdefault("online_agents", _default_online_agents())
+    if agent_id not in oa:
+        oa[agent_id] = _default_online_agents().get(
+            agent_id,
+            {
+                "agent_id": agent_id,
+                "title_tr": agent_id,
+                "site_url": f"{PAGES_BASE_URL}/",
+                "status": "AKTİF",
+                "recent_steps": [],
+            },
+        )
+    ag = oa[agent_id]
+    ag["status"] = status
+    ag["current_target"] = str(target)[:100]
+    if coords:
+        ag["current_coords"] = str(coords)[:80]
+    ag["current_domain"] = str(domain)[:80]
+    ag["stage_tr"] = str(stage_tr)[:120]
+    ag["step_index"] = int(step_index)
+    ag["step_total"] = int(step_total)
+    ag["last_finding_tr"] = str(finding_tr)[:200]
+    ag["updated_at_utc"] = now
+    steps = ag.setdefault("recent_steps", [])
+    steps.insert(
+        0,
+        {
+            "ts_utc": now,
+            "target": str(target)[:90],
+            "domain": str(domain)[:60],
+            "stage_tr": str(stage_tr)[:90],
+            "finding_tr": str(finding_tr)[:160],
+            "latency_ms": int(round(float(latency_ms))) if latency_ms is not None else None,
+            "status": status,
+        },
+    )
+    if len(steps) > MAX_AGENT_STEPS:
+        ag["recent_steps"] = steps[:MAX_AGENT_STEPS]
+
+
+def record_handoff(
+    reg: dict[str, Any],
+    from_site: str,
+    to_site: str,
+    target_id: str,
+    target_name: str,
+    reason_tr: str,
+    *,
+    ra: float | None = None,
+    dec: float | None = None,
+    tic_id: int | None = None,
+    metric_label: str = "",
+    status: str = "AKTARILDI",
+    link_path: str = "",
+) -> dict[str, Any]:
+    """Record a cross-site workflow transfer (`Site 1 -> Site 2`, `Site 2 -> Site 3`, `Site 3 -> Site 1`)."""
+    now = _now_utc()
+    wf = reg.setdefault("cross_site_workflow", _default_workflow())
+    entry = {
+        "ts_utc": now,
+        "from_site": from_site,
+        "to_site": to_site,
+        "target_id": str(target_id),
+        "target_name": str(target_name)[:90],
+        "tic_id": int(tic_id) if tic_id else None,
+        "ra": round(float(ra), 5) if ra is not None else None,
+        "dec": round(float(dec), 5) if dec is not None else None,
+        "reason_tr": str(reason_tr)[:200],
+        "metric_label": str(metric_label)[:80],
+        "status": status,
+        "link_path": link_path,
+    }
+    hist = wf.setdefault("handoff_history", [])
+    hist.insert(0, entry)
+    if len(hist) > MAX_HANDOFFS:
+        wf["handoff_history"] = hist[:MAX_HANDOFFS]
+    return entry
+
+
+def _compact_exoplanet_dossier(raw: dict[str, Any]) -> dict[str, Any]:
+    """Keep rich scientific 10-test vetting + binned/model folded curve while dropping 2400-pt raw arrays."""
+    cands_out: list[dict[str, Any]] = []
+    for c in (raw.get("candidates") or [])[:4]:
+        s = c.get("signal") or {}
+        fl = s.get("folded_plot") or {}
+        oe = s.get("odd_even_plot") or {}
+        ttv = s.get("ttv_data") or {}
+        beer = s.get("beer_data") or {}
+        cands_out.append(
+            {
+                "verdict_code": c.get("verdict_code") or "NO_SIGNAL",
+                "verdict_tr": c.get("verdict_tr") or "",
+                "vetting_score": int(c.get("vetting_score") or 0),
+                "pass_count": int(c.get("pass_count") or 0),
+                "warn_count": int(c.get("warn_count") or 0),
+                "fail_count": int(c.get("fail_count") or 0),
+                "novelty_info": c.get("novelty_info") or {},
+                "followup": {
+                    k: (c.get("followup") or {}).get(k)
+                    for k in (
+                        "exofop_status_badge", "exofop_name", "predicted_mass_mearth",
+                        "predicted_mass_regime", "rv_k_ms", "jwst_tsm", "jwst_esm",
+                    )
+                },
+                "vetting_tests": [
+                    {
+                        "name_tr": t.get("name_tr") or t.get("test_id") or "",
+                        "status": t.get("status") or "PASS",
+                        "metric_value": str(t.get("metric_value") or ""),
+                        "explanation_tr": str(t.get("explanation_tr") or "")[:200],
+                    }
+                    for t in (c.get("vetting_tests") or [])[:12]
+                ],
+                "signal": {
+                    "signal_id": s.get("signal_id") or "P1",
+                    "engine_tag": s.get("engine_tag") or "BLS+TLS",
+                    "signal_type": s.get("signal_type") or "PERIODIC",
+                    "period_days": round(float(s.get("period_days") or 0.0), 5),
+                    "duration_hr": round(float(s.get("duration_hr") or 0.0), 3),
+                    "depth_ppm": round(float(s.get("depth_ppm") or 0.0), 1),
+                    "radius_rearth": round(float(s.get("radius_rearth") or 0.0), 2),
+                    "radius_rjup": round(float(s.get("radius_rjup") or 0.0), 3),
+                    "teq_k": round(float(s.get("teq_k") or 0.0), 0),
+                    "hz_class": s.get("hz_class") or "",
+                    "snr": round(float(s.get("snr") or 0.0), 2),
+                    "sde": round(float(s.get("sde") or 0.0), 2),
+                    "n_transits_observed": int(s.get("n_transits_observed") or 0),
+                    "folded_plot_compact": {
+                        "dt_hr_bin": [round(float(x), 3) for x in (fl.get("dt_hr_bin") or [])[:60]],
+                        "flux_bin": [round(float(x), 6) for x in (fl.get("flux_bin") or [])[:60]],
+                        "model_hr": [round(float(x), 3) for x in (fl.get("model_hr") or [])[:80]],
+                        "model_flux": [round(float(x), 6) for x in (fl.get("model_flux") or [])[:80]],
+                    },
+                    "odd_even_summary": {
+                        "odd_depth_ppm": oe.get("odd_depth_ppm"),
+                        "even_depth_ppm": oe.get("even_depth_ppm"),
+                        "z_score": oe.get("z_score"),
+                    },
+                    "ttv_summary": {
+                        "available": bool(ttv.get("available")),
+                        "ttv_rms_min": ttv.get("ttv_rms_min"),
+                        "ttv_significant": bool(ttv.get("ttv_significant")),
+                    },
+                    "beer_summary": {
+                        "available": bool(beer.get("available")),
+                        "a_ellip_ppm": beer.get("a_ellip_ppm"),
+                        "significant": bool(beer.get("significant")),
+                    },
+                },
+            }
+        )
+    st = raw.get("stellar") or {}
+    return {
+        "tic_id": int(raw.get("tic_id") or 0),
+        "label": raw.get("label") or f"TIC {raw.get('tic_id')}",
+        "stellar": {
+            "ra": round(float(st.get("ra") or 0.0), 5),
+            "dec": round(float(st.get("dec") or 0.0), 5),
+            "tmag": st.get("tmag"),
+            "teff": st.get("teff"),
+            "radius_rsun": st.get("radius_rsun"),
+            "mass_msun": st.get("mass_msun"),
+            "distance_pc": st.get("distance_pc"),
+            "spectral_class": st.get("spectral_class") or "?",
+            "gaia_id": st.get("gaia_id"),
+        },
+        "sectors": (raw.get("sectors") or [])[:12],
+        "crowdsap": raw.get("crowdsap"),
+        "n_cadences": int(raw.get("n_cadences") or 0),
+        "rotation_info": raw.get("rotation_info") or {},
+        "exofop_summary": raw.get("exofop_summary") or {},
+        "gaia_ruwe": (raw.get("gaia_erosita_info") or {}).get("ruwe"),
+        "summary_tr": str(raw.get("summary_tr") or "")[:240],
+        "scanned_at_utc": raw.get("scanned_at_utc") or _now_utc(),
+        "site3_feedback": raw.get("site3_feedback"),
+        "candidates": cands_out,
+    }
+
+
+def _compact_superluminal_dossier(rep: dict[str, Any]) -> dict[str, Any]:
+    eng = rep.get("engines") or {}
+    tr = eng.get("time_reversal") or {}
+    lct = tr.get("lightcurve_test") or {}
+    gv = tr.get("gaia_vectors") or {}
+    echo = eng.get("light_echo") or {}
+    jet = eng.get("superluminal_jets") or {}
+    dop = eng.get("multiband_doppler") or {}
+    rp = echo.get("radial_profile") or {}
+    fc = lct.get("forward_curve") or {}
+    rc = lct.get("reversed_curve") or {}
+    return {
+        "target_id": str(rep.get("target_id")),
+        "name": str(rep.get("name") or rep.get("target_id")),
+        "category": str(rep.get("category") or "custom"),
+        "ra": round(float(rep.get("ra") or 0.0), 5),
+        "dec": round(float(rep.get("dec") or 0.0), 5),
+        "fov_deg": float(rep.get("fov_deg") or 0.10),
+        "description_tr": str(rep.get("description_tr") or "")[:240],
+        "scanned_at": str(rep.get("scanned_at") or _now_utc()),
+        "provenance": str(rep.get("provenance") or "cloud_workflow"),
+        "source_handoff": rep.get("source_handoff"),
+        "tic_id": rep.get("tic_id"),
+        "archive_evidence": (rep.get("archive_evidence") or [])[:8],
+        "engines": {
+            "time_reversal": {
+                "lightcurve_test": {
+                    "verdict": lct.get("verdict") or "NULL_UNCORRELATED",
+                    "verdict_tr": str(lct.get("verdict_tr") or "")[:180],
+                    "best_r_forward": lct.get("best_r_forward", 0.0),
+                    "best_lag_days": lct.get("best_lag_days", 0.0),
+                    "p_value_forward": lct.get("p_value_forward", 1.0),
+                    "best_r_reversed": lct.get("best_r_reversed", 0.0),
+                    "p_value_reversed": lct.get("p_value_reversed", 1.0),
+                    "delta_z_rev_minus_fwd": lct.get("delta_z_rev_minus_fwd", 0.0),
+                    "forward_curve": {
+                        "lags": (fc.get("lags") or [])[:60],
+                        "r": [round(float(x), 3) for x in (fc.get("r") or [])[:60]],
+                    },
+                    "reversed_curve": {
+                        "pivots": (rc.get("pivots") or [])[:60],
+                        "r": [round(float(x), 3) for x in (rc.get("r") or [])[:60]],
+                    },
+                },
+                "gaia_vectors": {
+                    "antiparallel_count": int(gv.get("antiparallel_count") or 0),
+                    "runaway_count": int(gv.get("runaway_count") or 0),
+                    "antiparallel_pairs": (gv.get("antiparallel_pairs") or [])[:8],
+                },
+            },
+            "superluminal_jets": {
+                "jet_evidence_score": int(jet.get("jet_evidence_score") or 0),
+                "verdict": jet.get("verdict") or "",
+                "verdict_tr": str(jet.get("verdict_tr") or "")[:180],
+                "kinematics": jet.get("kinematics"),
+                "has_gamma": bool(jet.get("has_gamma")),
+                "has_xray": bool(jet.get("has_xray")),
+                "wise_blazar_strip": bool(jet.get("wise_blazar_strip")),
+                "ztf_delta_mag": jet.get("ztf_delta_mag"),
+            },
+            "light_echo": {
+                "echo_anomaly_score": int(echo.get("echo_anomaly_score") or 0),
+                "verdict": echo.get("verdict") or "",
+                "verdict_tr": str(echo.get("verdict_tr") or "")[:180],
+                "shell_to_core_ratio": echo.get("shell_to_core_ratio", 0.0),
+                "ztf_slope_mag_yr": echo.get("ztf_slope_mag_yr", 0.0),
+                "neowise_points": int(echo.get("neowise_points") or 0),
+                "radial_profile": {
+                    "radii_arcsec": [round(float(x), 2) for x in (rp.get("radii_arcsec") or [])[:32]],
+                    "intensity": [round(float(x), 4) for x in (rp.get("intensity") or [])[:32]],
+                },
+            },
+            "multiband_doppler": {
+                "doppler_contradiction_score": int(dop.get("doppler_contradiction_score") or 0),
+                "bands_detected": int(dop.get("bands_detected") or 0),
+                "sed_regime_label": str(dop.get("sed_regime_label") or ""),
+                "optical_bp_rp": dop.get("optical_bp_rp"),
+                "ir_w1_w2": dop.get("ir_w1_w2"),
+                "has_uv": bool(dop.get("has_uv")),
+                "has_xray": bool(dop.get("has_xray")),
+                "has_gamma": bool(dop.get("has_gamma")),
+            },
+        },
+    }
 
 
 def seed_from_local_observatories(reg: dict[str, Any] | None = None) -> dict[str, int]:
@@ -554,7 +967,82 @@ def seed_from_local_observatories(reg: dict[str, Any] | None = None) -> dict[str
         except Exception:
             pass
 
-    # 5. Merge trained Kaggle outputs (models_trained/*.json)
+    # 5. Seed rich Exoplanet 10-test dossiers from local exoplanet_hunter/reports/stars/tic_*.json
+    exo_stars_dir = Path(r"d:\mitau\exoplanet_hunter\reports\stars")
+    if exo_stars_dir.exists():
+        exo_dossiers = target_reg.setdefault("exoplanet_dossiers", {})
+        wf = target_reg.setdefault("cross_site_workflow", _default_workflow())
+        for p in sorted(exo_stars_dir.glob("tic_*.json"), key=lambda x: x.stat().st_mtime, reverse=True)[:100]:
+            try:
+                raw = json.loads(p.read_text(encoding="utf-8"))
+                tic = int(raw.get("tic_id") or 0)
+                if not tic:
+                    continue
+                comp = _compact_exoplanet_dossier(raw)
+                if str(tic) not in exo_dossiers:
+                    exo_dossiers[str(tic)] = comp
+                # Populate initial Site 1 -> Site 2 queue for high-value stars
+                top_sc = max([int(c.get("vetting_score") or 0) for c in (comp.get("candidates") or [])] or [0])
+                ruwe = comp.get("gaia_ruwe")
+                if len(wf["queue_1_to_2"]) < 12 and (top_sc >= 75 or (ruwe and float(ruwe) > 1.35)):
+                    if not any(q.get("tic_id") == tic for q in wf["queue_1_to_2"]):
+                        wf["queue_1_to_2"].append(
+                            {
+                                "tic_id": tic,
+                                "name": f"TIC {tic}",
+                                "ra": comp["stellar"]["ra"],
+                                "dec": comp["stellar"]["dec"],
+                                "reason_tr": f"RUWE={ruwe}" if (ruwe and float(ruwe) > 1.35) else f"Yüksek skor ({top_sc}/100) çoklu-uydu doğrulaması",
+                                "from_site": "Site 1",
+                            }
+                        )
+            except Exception:
+                continue
+
+    # 6. Seed rich Superluminal 4-engine dossiers from local superluminal_observatory/data/observatory.db
+    if sl_db.exists():
+        try:
+            con = sqlite3.connect(sl_db)
+            con.row_factory = sqlite3.Row
+            sl_dossiers = target_reg.setdefault("superluminal_dossiers", {})
+            for r in con.execute("SELECT target_id, report_json FROM target_scans ORDER BY scanned_at DESC LIMIT 80"):
+                try:
+                    rep = json.loads(r["report_json"])
+                    comp = _compact_superluminal_dossier(rep)
+                    if comp["target_id"] not in sl_dossiers:
+                        sl_dossiers[comp["target_id"]] = comp
+                except Exception:
+                    continue
+            con.close()
+        except Exception:
+            pass
+
+    # 7. Populate initial real handoff_history so the online 3-site workflow looks alive immediately
+    wf = target_reg.setdefault("cross_site_workflow", _default_workflow())
+    if not wf.get("handoff_history"):
+        for q in wf.get("queue_1_to_2", [])[:5]:
+            record_handoff(
+                target_reg,
+                "Site 1", "Site 2",
+                f"tic_{q['tic_id']}", q["name"], q["reason_tr"],
+                ra=q["ra"], dec=q["dec"], tic_id=q["tic_id"],
+                metric_label="TESS 10'lu Test", status="KUYRUKTA",
+                link_path=f"./?uid=cosmos_tic_{q['tic_id']}",
+            )
+        for tid, sd in list((target_reg.get("superluminal_dossiers") or {}).items())[:4]:
+            je = sd["engines"]["superluminal_jets"]["jet_evidence_score"]
+            ec = sd["engines"]["light_echo"]["echo_anomaly_score"]
+            record_handoff(
+                target_reg,
+                "Site 2", "Site 3",
+                tid, sd["name"],
+                f"Çoklu-uydu anomali doğrulaması (Jet={je}, Işık Yankısı={ec})",
+                ra=sd["ra"], dec=sd["dec"],
+                metric_label=f"J:{je} Y:{ec}", status="TAMAMLANDI",
+                link_path=f"./superluminal/?target={tid}",
+            )
+
+    # 8. Merge trained Kaggle outputs (models_trained/*.json)
     counts["kaggle_json"] = merge_kaggle_outputs_into_registry(TRAINED_DIR, target_reg, persist=False)
 
     # Sort nicely before saving

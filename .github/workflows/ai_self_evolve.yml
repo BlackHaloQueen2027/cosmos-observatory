@@ -18,6 +18,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: cosmos-observatory-24-7
+  cancel-in-progress: false
+
 jobs:
   evolve_ai:
     runs-on: ubuntu-latest
@@ -52,6 +56,7 @@ jobs:
         run: |
           git config user.name "cosmos-ai-evolution-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data/cumulative_registry.json docs/catalog.json models_trained/training_report.json models_trained/top_exotic_discoveries.json models_trained/top_unconfirmed_planets.json models_trained/research_knowledge_base.json kaggle_trainer/kernel-metadata.json || true
+          git add data/cumulative_registry.json docs/live_state.json docs/catalog.json docs/exoplanet_data.json docs/superluminal_data.json models_trained/training_report.json models_trained/top_exotic_discoveries.json models_trained/top_unconfirmed_planets.json models_trained/research_knowledge_base.json kaggle_trainer/kernel-metadata.json || true
           git diff --staged --quiet || git commit -m "Weekly AI evolution & multi-satellite update [skip ci]"
+          git pull --rebase origin main || true
           git push
