@@ -150,11 +150,12 @@
         <p class="muted" style="margin:2px 0 0;font-size:12.5px;" id="updatedSub">Yükleniyor — tüm motorlar ve canlı ajan adımları tek ekranda toplanıyor...</p>
       </div>
       <div class="kpi-strip">
+        <div class="kpi"><div class="v" id="kExoCand">—</div><div class="k">TESS Aday</div></div>
         <div class="kpi"><div class="v" id="kExo">—</div><div class="k">TESS Dosya</div></div>
         <div class="kpi"><div class="v" id="kCel">—</div><div class="k">Gök Cismi</div></div>
         <div class="kpi"><div class="v" id="kSL">—</div><div class="k">Süperlüminal</div></div>
         <div class="kpi"><div class="v" id="kPap">—</div><div class="k">Makale</div></div>
-        <div class="kpi"><div class="v" id="kHf">—</div><div class="k">Aktarım</div></div>
+        <div class="kpi"><div class="v" id="kInsp">—</div><div class="k">Arşiv / İnceleme</div></div>
       </div>
     </div>
   </header>
@@ -166,6 +167,7 @@
       <div class="ntab" data-v="cosmos" onclick="switchTab('cosmos')">3. Çoklu-Uydu &amp; Egzotik Katalog</div>
       <div class="ntab" data-v="sl" onclick="switchTab('sl')">4. Süperlüminal, Işık Yankısı &amp; İkiz Lab</div>
       <div class="ntab" data-v="lit" onclick="switchTab('lit')">5. 1.080+ Akademik Literatür &amp; AI Evrimi</div>
+      <div class="ntab" data-v="archive" onclick="switchTab('archive')">6. Geçmiş İnceleme Arşivi</div>
     </div>
   </nav>
 
@@ -317,14 +319,59 @@
       <div class="bar"><input id="litQ" placeholder="Başlık, konu veya yazar ara (superluminal, light echo, Hawking, TESS)..." oninput="renderLit()" style="width:100%;max-width:560px;" /></div>
       <div class="panel"><div style="overflow-x:auto;"><table><thead><tr><th style="width:95px;">Tarih</th><th>Başlık &amp; Yazarlar</th><th style="width:200px;">Kurum</th><th style="width:60px;">Atıf</th></tr></thead><tbody id="litBody"></tbody></table></div></div>
     </section>
+
+    <!-- TAB 6: UNIFIED INSPECTION ARCHIVE -->
+    <section id="view-archive" class="view">
+      <div class="metrics4" id="archSummary" style="background:var(--sheet);border:1px solid var(--rule);margin-top:0;">
+        <div class="mc"><div class="muted" style="font-size:10px;">TESS YILDIZ DOSYALARI</div><b class="mono" id="archCntExoD">—</b></div>
+        <div class="mc"><div class="muted" style="font-size:10px;">TESS ADAY KAYITLARI</div><b class="mono" id="archCntExoC">—</b></div>
+        <div class="mc"><div class="muted" style="font-size:10px;">5-UYDU GÖK CİSİMLERİ</div><b class="mono" id="archCntCel">—</b></div>
+        <div class="mc"><div class="muted" style="font-size:10px;">SÜPERLÜMİNAL / İKİZ</div><b class="mono" id="archCntSL">—</b></div>
+      </div>
+      <div class="bar">
+        <span class="chip active" onclick="setArchF('ALL',this)">Tümü</span>
+        <span class="chip" onclick="setArchF('EXO_DOSSIER',this)">TESS Dosya</span>
+        <span class="chip" onclick="setArchF('EXO_CAND',this)">TESS Aday</span>
+        <span class="chip" onclick="setArchF('COSMOS',this)">5-Uydu Gök Cismi</span>
+        <span class="chip" onclick="setArchF('SL',this)">Süperlüminal &amp; İkiz</span>
+        <span class="chip" onclick="setArchF('STRONG',this)">Yüksek Öncelik / Güçlü</span>
+        <span class="chip" onclick="setArchF('REFUTED',this)">Çürütülen / Elenen</span>
+        <input id="archQ" placeholder="Ad, TIC/TOI, koordinat, karar veya kaynak ara..." oninput="archPage=0;renderArchive();" style="width:260px;margin-left:auto;" />
+        <button onclick="exportArchiveCsv()">CSV İndir</button>
+        <button class="primary" onclick="exportArchiveJson()">JSON İndir</button>
+      </div>
+      <div class="panel">
+        <div class="phead"><span class="ptitle">Birleşik Geçmiş İnceleme Arşivi (Kronolojik)</span><span id="archCnt" class="mono muted" style="font-size:11px;">0 kayıt</span></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th style="width:145px;">Zaman (UTC)</th><th>Motor / Kaynak</th><th>Hedef / ID</th><th>Gökyüzü Konumu (RA / Dec)</th><th>Ölçüm / Puan</th><th>Karar / Sınıf</th><th style="width:170px;">İşlem</th></tr></thead>
+            <tbody id="archBody"></tbody>
+          </table>
+        </div>
+        <div class="pager"><button onclick="if(archPage>0){archPage--;renderArchive();}">← Önceki</button><span id="archPg" class="mono">Sayfa 1/1</span><button onclick="archPage++;renderArchive();">Sonraki →</button></div>
+      </div>
+      <h2 class="sec-h">Son Bulut Ajanı Tarama Günlüğü (Canlı Akış)</h2>
+      <div class="panel">
+        <div style="overflow-x:auto;max-height:360px;overflow-y:auto;">
+          <table>
+            <thead><tr><th style="width:145px;">Zaman (UTC)</th><th style="width:130px;">Kaynak</th><th style="width:180px;">Hedef</th><th>Bulgu</th></tr></thead>
+            <tbody id="archLogBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
 <script>
 const REPO = 'BlackHaloQueen2027/cosmos-observatory';
 const RAW_LIVE = `https://raw.githubusercontent.com/${REPO}/main/docs/live_state.json`;
+const RAW_CAT  = `https://raw.githubusercontent.com/${REPO}/main/docs/catalog.json`;
+const RAW_EXO  = `https://raw.githubusercontent.com/${REPO}/main/docs/exoplanet_data.json`;
+const RAW_SL   = `https://raw.githubusercontent.com/${REPO}/main/docs/superluminal_data.json`;
 const isHttp = location.protocol.startsWith('http');
 
 let CAT = null, EXO = null, SL = null, LIVE = null;
+let lastLiveUtc = '', activeView = 'stage', archF = 'ALL', archPage = 0, archCache = [];
 let wbTargets = [], wbIdx = 0, wbStage = 0, wbRun = true, wbTimer = null, wbEvents = [];
 let lastDssMetrics = null, lastWiseMetrics = null, lastRadial = null;
 let exoF = 'ALL', selTic = null, celF = 'ALL', celPage = 0, selUid = null, selSlId = null, instF = 'ALL';
@@ -360,12 +407,14 @@ function renderWbFeed() {
 }
 
 function switchTab(v) {
+  activeView = v;
   document.querySelectorAll('.ntab').forEach(el => el.classList.toggle('active', el.dataset.v === v));
   document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === 'view-' + v));
   if (v === 'exo') { renderExoList(); drawExoSkyMap(); }
   if (v === 'cosmos') renderCelList();
   if (v === 'sl') { renderSlList(); renderTwinTable(); }
   if (v === 'lit') { renderLitInfo(); renderInstBar(); renderLit(); drawLitCharts(); }
+  if (v === 'archive') { renderArchive(); }
 }
 
 async function initAll() {
@@ -381,9 +430,11 @@ async function initAll() {
     CAT = await rC.json();
     EXO = await rE.json();
     SL = await rS.json();
+    lastLiveUtc = (LIVE && LIVE.updated_at_utc) || '';
 
     buildUnifiedStageQueue();
     renderAllStatic();
+    renderArchive();
     pollGitHubActions();
     pollRawLiveState();
     runStageStep();
@@ -394,31 +445,43 @@ async function initAll() {
 }
 
 function buildUnifiedStageQueue() {
+  const prevId = wbTargets[wbIdx] ? wbTargets[wbIdx].id : null;
   wbTargets = [];
-  Object.values(EXO.exoplanet_dossiers || {}).slice(0, 12).forEach(d => {
+  const exoSorted = Object.values((EXO && EXO.exoplanet_dossiers) || {}).sort((a, b) =>
+    String(b.scanned_at_utc || '').localeCompare(String(a.scanned_at_utc || ''))
+  );
+  exoSorted.slice(0, 12).forEach(d => {
     wbTargets.push({ kind: 'exo', id: String(d.tic_id), name: d.label || `TIC ${d.tic_id}`, ra: d.stellar.ra, dec: d.stellar.dec, fov: 0.05, tic_id: d.tic_id, exo: d });
   });
-  Object.values(SL.superluminal_dossiers || {}).slice(0, 10).forEach(d => {
+  const slSorted = Object.values((SL && SL.superluminal_dossiers) || {}).sort((a, b) =>
+    String(b.scanned_at || '').localeCompare(String(a.scanned_at || ''))
+  );
+  slSorted.slice(0, 10).forEach(d => {
     wbTargets.push({ kind: 'sl', id: d.target_id, name: d.name, ra: d.ra, dec: d.dec, fov: d.fov_deg || 0.08, tic_id: d.tic_id, sl: d });
   });
-  (CAT.celestial_objects || []).slice(0, 10).forEach(d => {
+  ((CAT && CAT.celestial_objects) || []).slice(0, 10).forEach(d => {
     if (!wbTargets.some(x => x.name === d.name)) {
       wbTargets.push({ kind: 'cosmos', id: d.uid, name: d.name, ra: d.ra, dec: d.dec, fov: 0.05, tic_id: d.tic_id, cosmos: d });
     }
   });
+  if (prevId) {
+    const keepIdx = wbTargets.findIndex(x => x.id === prevId);
+    if (keepIdx >= 0) wbIdx = keepIdx;
+  }
   document.getElementById('wbPicker').innerHTML = wbTargets.map((t, i) =>
-    `<option value="${i}">[${t.kind.toUpperCase()}] ${esc(t.name)}</option>`
+    `<option value="${i}" ${i===wbIdx?'selected':''}>[${t.kind.toUpperCase()}] ${esc(t.name)}</option>`
   ).join('');
 }
 
 function renderAllStatic() {
   const c = (LIVE && LIVE.counts) || (CAT && CAT.counts) || {};
-  document.getElementById('kExo').innerText = Object.keys((EXO && EXO.exoplanet_dossiers) || {}).length;
+  document.getElementById('kExoCand').innerText = c.exoplanets_total ?? ((EXO && EXO.exoplanet_candidates) || []).length;
+  document.getElementById('kExo').innerText = c.exo_dossiers_total ?? Object.keys((EXO && EXO.exoplanet_dossiers) || {}).length;
   document.getElementById('kCel').innerText = c.celestial_total ?? 0;
-  document.getElementById('kSL').innerText = Object.keys((SL && SL.superluminal_dossiers) || {}).length;
+  document.getElementById('kSL').innerText = c.sl_dossiers_total ?? Object.keys((SL && SL.superluminal_dossiers) || {}).length;
   document.getElementById('kPap').innerText = c.papers_total ?? 0;
-  document.getElementById('kHf').innerText = (((LIVE && LIVE.cross_site_workflow) || {}).handoff_history || []).length;
-  document.getElementById('updatedSub').innerText = `Son bulut senkronu: ${(LIVE && LIVE.updated_at_utc) || '—'} · 7/24 otomatik tur: #${((LIVE && LIVE.cross_site_workflow) || {}).cycle_count || 0}`;
+  document.getElementById('kInsp').innerText = c.total_inspections ?? 0;
+  document.getElementById('updatedSub').innerText = `Son bulut senkronu: ${(LIVE && LIVE.updated_at_utc) || '—'} · 7/24 otomatik tur: #${((LIVE && LIVE.cross_site_workflow) || {}).cycle_count || 0} · Aktarım: ${c.handoffs_total ?? (((LIVE && LIVE.cross_site_workflow) || {}).handoff_history || []).length}`;
   renderHandoffs();
   renderSites();
   renderWbFeed();
@@ -644,9 +707,186 @@ async function pollGitHubActions() {
 
 async function pollRawLiveState() {
   try {
-    const r = await fetch((isHttp ? RAW_LIVE : './live_state.json') + '?t=' + Date.now());
-    if (r.ok) { LIVE = await r.json(); renderAllStatic(); }
+    const t = '?t=' + Date.now();
+    const r = await fetch((isHttp ? RAW_LIVE : './live_state.json') + t);
+    if (!r.ok) return;
+    const nextLive = await r.json();
+    const nextUtc = (nextLive && nextLive.updated_at_utc) || '';
+    LIVE = nextLive;
+    if (nextUtc && nextUtc !== lastLiveUtc) {
+      lastLiveUtc = nextUtc;
+      const [rC, rE, rS] = await Promise.all([
+        fetch((isHttp ? RAW_CAT : './catalog.json') + t),
+        fetch((isHttp ? RAW_EXO : './exoplanet_data.json') + t),
+        fetch((isHttp ? RAW_SL : './superluminal_data.json') + t),
+      ]);
+      if (rC.ok) CAT = await rC.json();
+      if (rE.ok) EXO = await rE.json();
+      if (rS.ok) SL = await rS.json();
+      buildUnifiedStageQueue();
+      if (activeView === 'exo') { renderExoList(); drawExoSkyMap(); }
+      else if (activeView === 'cosmos') renderCelList();
+      else if (activeView === 'sl') { renderSlList(); renderTwinTable(); }
+      else if (activeView === 'lit') { renderLitInfo(); renderInstBar(); renderLit(); drawLitCharts(); }
+      else if (activeView === 'archive') renderArchive();
+    }
+    renderAllStatic();
   } catch (_e) {}
+}
+
+/* ── TAB 6: UNIFIED INSPECTION ARCHIVE ── */
+function buildArchiveRows() {
+  const rows = [];
+  const exoDos = Object.values((EXO && EXO.exoplanet_dossiers) || {});
+  exoDos.forEach(d => {
+    const c0 = (d.candidates || [])[0] || {};
+    const st = d.stellar || {};
+    const vc = c0.verdict_code || 'NO_SIGNAL';
+    rows.push({
+      kind: 'EXO_DOSSIER',
+      source: 'TESS 10-Test Dosya',
+      ts: d.scanned_at_utc || (EXO && EXO.updated_at_utc) || '',
+      name: d.label || `TIC ${d.tic_id}`,
+      id: String(d.tic_id),
+      ra: st.ra, dec: st.dec,
+      metric: `Skor ${c0.vetting_score ?? 0}/100`,
+      verdict: vc,
+      verdict_tr: c0.verdict_tr || vc,
+      strong: vc === 'STRONG_PLANET_CANDIDATE',
+      refuted: vc.startsWith('REFUTED'),
+      tab: 'exo',
+    });
+  });
+  ((EXO && EXO.exoplanet_candidates) || []).forEach(c => {
+    const vc = c.verdict_code || 'CANDIDATE';
+    rows.push({
+      kind: 'EXO_CAND',
+      source: c.source || 'TESS Aday',
+      ts: c.updated_at_utc || (EXO && EXO.updated_at_utc) || '',
+      name: c.toi_or_signal ? `${c.toi_or_signal} (TIC ${c.tic_id})` : `TIC ${c.tic_id}`,
+      id: String(c.tic_id),
+      ra: c.ra, dec: c.dec,
+      metric: `P=${c.period_days ?? '—'}g · R=${c.radius_re ?? '—'}R⊕ · ${c.vetting_score ?? 0}/100`,
+      verdict: vc,
+      verdict_tr: c.novelty_label_tr || vc,
+      strong: vc === 'STRONG_PLANET_CANDIDATE' || Number(c.vetting_score || 0) >= 75,
+      refuted: vc.startsWith('REFUTED'),
+      tab: 'exo',
+    });
+  });
+  ((CAT && CAT.celestial_objects) || []).forEach(d => {
+    const sc = Number(d.exotic_score || 0);
+    rows.push({
+      kind: 'COSMOS',
+      source: '5-Uydu & Egzotik',
+      ts: d.scanned_at_utc || d.updated_at_utc || (CAT && CAT.updated_at_utc) || '',
+      name: d.name || d.uid,
+      id: d.uid,
+      ra: d.ra, dec: d.dec,
+      metric: `Egzotik ${sc}/100`,
+      verdict: d.primary_class || d.category || 'COSMOS',
+      verdict_tr: d.summary_tr || d.primary_class || '',
+      strong: sc >= 45 || d.primary_class === 'EXOTIC_HIGH_PRIORITY',
+      refuted: false,
+      tab: 'cosmos',
+    });
+  });
+  Object.values((SL && SL.superluminal_dossiers) || {}).forEach(d => {
+    const jet = ((d.engines || {}).superluminal_jets || {}).jet_evidence_score || 0;
+    const echo = ((d.engines || {}).light_echo || {}).echo_anomaly_score || 0;
+    rows.push({
+      kind: 'SL',
+      source: 'Süperlüminal & İkiz',
+      ts: d.scanned_at || (SL && SL.updated_at_utc) || '',
+      name: d.name || d.target_id,
+      id: d.target_id,
+      ra: d.ra, dec: d.dec,
+      metric: `J:${jet} Y:${echo}`,
+      verdict: d.category || 'SUPERLUMINAL',
+      verdict_tr: d.description_tr || d.category || '',
+      strong: jet >= 50 || echo >= 45,
+      refuted: false,
+      tab: 'sl',
+    });
+  });
+  rows.sort((a, b) => String(b.ts || '').localeCompare(String(a.ts || '')));
+  return rows;
+}
+
+function setArchF(f, el) {
+  archF = f; archPage = 0;
+  document.querySelectorAll('#view-archive .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderArchive();
+}
+
+function openArchiveTarget(tab, id, name) {
+  if (tab === 'exo') { selTic = String(id); switchTab('exo'); }
+  else if (tab === 'cosmos') { selUid = String(id); switchTab('cosmos'); }
+  else if (tab === 'sl') { selSlId = String(id); switchTab('sl'); }
+  else { jumpToTarget(name); switchTab('stage'); }
+}
+
+function renderArchive() {
+  const exoD = Object.keys((EXO && EXO.exoplanet_dossiers) || {}).length;
+  const exoC = ((EXO && EXO.exoplanet_candidates) || []).length;
+  const celC = ((CAT && CAT.celestial_objects) || []).length;
+  const slC = Object.keys((SL && SL.superluminal_dossiers) || {}).length;
+  document.getElementById('archCntExoD').innerText = exoD;
+  document.getElementById('archCntExoC').innerText = exoC;
+  document.getElementById('archCntCel').innerText = celC;
+  document.getElementById('archCntSL').innerText = slC;
+
+  const q = (document.getElementById('archQ').value || '').toLowerCase().trim();
+  const all = buildArchiveRows().filter(r => {
+    if (archF === 'EXO_DOSSIER' && r.kind !== 'EXO_DOSSIER') return false;
+    if (archF === 'EXO_CAND' && r.kind !== 'EXO_CAND') return false;
+    if (archF === 'COSMOS' && r.kind !== 'COSMOS') return false;
+    if (archF === 'SL' && r.kind !== 'SL') return false;
+    if (archF === 'STRONG' && !r.strong) return false;
+    if (archF === 'REFUTED' && !r.refuted) return false;
+    if (q && !`${r.name} ${r.id} ${r.source} ${r.verdict} ${r.verdict_tr} ${r.ra ?? ''} ${r.dec ?? ''}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  archCache = all;
+  const perPage = 40;
+  const maxP = Math.max(0, Math.ceil(all.length / perPage) - 1);
+  if (archPage > maxP) archPage = maxP;
+  const slice = all.slice(archPage * perPage, (archPage + 1) * perPage);
+  document.getElementById('archCnt').innerText = `${all.length} kayıt`;
+  document.getElementById('archPg').innerText = `Sayfa ${archPage + 1}/${maxP + 1}`;
+  document.getElementById('archBody').innerHTML = slice.map(r => {
+    const coords = (r.ra != null && r.dec != null) ? `RA ${Number(r.ra).toFixed(3)}° · Dec ${Number(r.dec).toFixed(3)}°` : '—';
+    return `<tr>
+      <td class="mono" style="font-size:11px;white-space:nowrap;">${esc(r.ts || '—')}</td>
+      <td><span class="badge">${esc(r.source)}</span></td>
+      <td><b>${esc(r.name)}</b></td>
+      <td class="mono" style="font-size:11px;white-space:nowrap;">${esc(coords)}</td>
+      <td class="mono" style="font-size:11.5px;">${esc(r.metric)}</td>
+      <td><span class="badge b-${esc(r.verdict)}">${esc(r.verdict)}</span><div class="muted" style="font-size:10.5px;max-width:260px;">${esc(String(r.verdict_tr || '').slice(0, 90))}</div></td>
+      <td style="white-space:nowrap;"><button style="padding:2px 7px;font-size:11px;" onclick="openArchiveTarget('${esc(r.tab)}','${esc(r.id)}','${esc(r.name)}')">Dosyayı Aç</button> <button style="padding:2px 7px;font-size:11px;" onclick="jumpToTarget('${esc(r.name)}');switchTab('stage');">Sahne</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" class="muted">Eşleşen arşiv kaydı yok.</td></tr>';
+
+  const logs = ((CAT && CAT.activity_stream) || (LIVE && LIVE.activity_stream) || []).slice(0, 80);
+  document.getElementById('archLogBody').innerHTML = logs.map(e => `<tr>
+    <td class="mono" style="font-size:11px;white-space:nowrap;">${esc(e.ts_utc || '—')}</td>
+    <td><span class="badge">${esc(e.site_id || e.actor || 'BULUT')}</span></td>
+    <td><b>${esc(e.target_name || '—')}</b></td>
+    <td style="font-size:11.5px;">${esc(e.finding_tr || '')}</td>
+  </tr>`).join('') || '<tr><td colspan="4" class="muted">Henüz bulut günlüğü kaydı yok.</td></tr>';
+}
+
+function exportArchiveCsv() {
+  const rows = archCache.length ? archCache : buildArchiveRows();
+  const csv = 'timestamp_utc,kind,source,id,name,ra,dec,metric,verdict\n' +
+    rows.map(r => `"${r.ts}","${r.kind}","${r.source}","${r.id}","${String(r.name).replace(/"/g,'""')}",${r.ra??''},${r.dec??''},"${String(r.metric).replace(/"/g,'""')}","${r.verdict}"`).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'cosmos_inspection_archive.csv'; a.click();
+}
+
+function exportArchiveJson() {
+  const rows = archCache.length ? archCache : buildArchiveRows();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' })); a.download = 'cosmos_inspection_archive.json'; a.click();
 }
 
 /* ── TAB 2: EXOPLANET ── */

@@ -233,8 +233,9 @@ def run_stage1_exoplanet_cloud(reg: dict[str, Any], limit: int = 3, actor: str =
     )
 
     candidates_raw: list[dict[str, Any]] = []
+    source_used = "ExoFOP CSV"
     try:
-        with httpx.Client(timeout=25.0, headers=HEADERS, follow_redirects=True) as cli:
+        with httpx.Client(timeout=35.0, headers=HEADERS, follow_redirects=True) as cli:
             r = cli.get(EXOFOP_TOI_CSV)
             r.raise_for_status()
         lines = [ln for ln in r.text.splitlines() if not ln.startswith("#")]
@@ -268,21 +269,72 @@ def run_stage1_exoplanet_cloud(reg: dict[str, Any], limit: int = 3, actor: str =
                     })
             if len(candidates_raw) >= limit * 10:
                 break
-        random.shuffle(candidates_raw)
-        candidates_raw = candidates_raw[:limit]
-        record_site_activity(
-            "NASA_EXOFOP", f"{len(candidates_raw)} yeni TOI adayı",
-            "Canlı ExoFOP CSV taraması",
-            f"Site 1 kuyruğuna {len(candidates_raw)} aday alındı.",
-            actor=actor, latency_ms=(time.time() - t0) * 1000.0, persist=False, reg=reg,
-        )
     except Exception as exc:
         record_online_agent_step(
             reg, "site1_exoplanet", "ExoFOP TOI Kataloğu", "exofop.ipac.caltech.edu",
-            "1/4 · ExoFOP Uyarısı", f"Canlı liste atlandı: {type(exc).__name__}",
+            "1/4 · ExoFOP Yedeği", f"CSV atlandı ({type(exc).__name__}), NASA TAP deneniyor...",
             step_index=1, step_total=4, status="UYARI",
         )
-        return 0
+
+    if not candidates_raw:
+        source_used = "NASA Exoplanet Archive TAP"
+        tap_url = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"
+        tap_query = (
+            "SELECT TOP 80 tid,toi,tfopwg_disp,ra,dec,pl_orbper,pl_trandurh,"
+            "pl_trandep,pl_rade,pl_eqt,st_tmag,st_teff,st_rad "
+            "FROM toi WHERE tfopwg_disp != 'FP' AND tfopwg_disp != 'FA' "
+            "ORDER BY toi_created DESC"
+        )
+        try:
+            with httpx.Client(timeout=35.0, headers=HEADERS, follow_redirects=True) as cli:
+                rt = cli.get(tap_url, params={"query": tap_query, "format": "json"})
+                rt.raise_for_status()
+            for row in rt.json() or []:
+                tic_val = row.get("tid")
+                tic_s = str(int(tic_val)) if tic_val is not None and str(tic_val).replace(".", "").isdigit() else ""
+                disp = str(row.get("tfopwg_disp") or "PC").strip().upper()
+                if not tic_s or tic_s in dossiers or disp in {"FP", "FA"}:
+                    continue
+                rad = _safe_float(row.get("pl_rade"), 0.0) or 0.0
+                per = _safe_float(row.get("pl_orbper"), 0.0) or 0.0
+                ra = _safe_float(row.get("ra"))
+                dec = _safe_float(row.get("dec"))
+                depth_ppm = _safe_float(row.get("pl_trandep"), 500.0) or 500.0
+                if ra is not None and dec is not None and 0.4 <= rad <= 22.0 and per > 0.3:
+                    candidates_raw.append({
+                        "tic_id": int(tic_s),
+                        "toi": str(row.get("toi") or ""),
+                        "disp": disp or "PC",
+                        "ra": ra,
+                        "dec": dec,
+                        "period_days": per,
+                        "duration_hr": _safe_float(row.get("pl_trandurh"), 2.5) or 2.5,
+                        "depth_ppm": depth_ppm,
+                        "radius_re": rad,
+                        "teq_k": _safe_float(row.get("pl_eqt"), 500.0) or 500.0,
+                        "snr": max(12.0, min(60.0, depth_ppm / 150.0)),
+                        "tmag": _safe_float(row.get("st_tmag"), 11.0) or 11.0,
+                        "teff": _safe_float(row.get("st_teff"), 5500.0) or 5500.0,
+                        "st_rad": _safe_float(row.get("st_rad"), 1.0) or 1.0,
+                    })
+                if len(candidates_raw) >= limit * 10:
+                    break
+        except Exception as exc:
+            record_online_agent_step(
+                reg, "site1_exoplanet", "ExoFOP / NASA TAP", "exoplanetarchive.ipac.caltech.edu",
+                "1/4 · Liste Hatası", f"Canlı liste atlandı: {type(exc).__name__}",
+                step_index=1, step_total=4, status="UYARI",
+            )
+            return 0
+
+    random.shuffle(candidates_raw)
+    candidates_raw = candidates_raw[:limit]
+    record_site_activity(
+        "NASA_EXOFOP", f"{len(candidates_raw)} yeni TOI adayı",
+        f"Canlı {source_used} taraması",
+        f"Site 1 kuyruğuna {len(candidates_raw)} aday alındı.",
+        actor=actor, latency_ms=(time.time() - t0) * 1000.0, persist=False, reg=reg,
+    )
 
     added = 0
     for idx, c in enumerate(candidates_raw, start=1):
@@ -579,15 +631,22 @@ def _gaia_antiparallel_check_cloud(ra: float, dec: float) -> tuple[int, int, lis
     for row in rows:
         pmra = _safe_float(row.get("pmra"))
         pmdec = _safe_float(row.get("pmdec"))
+        pmra_e = _safe_float(row.get("pmra_error")) or 0.5
+        pmdec_e = _safe_float(row.get("pmdec_error")) or 0.5
         plx = _safe_float(row.get("parallax"))
+        plx_e = _safe_float(row.get("parallax_error"))
         sra = _safe_float(row.get("ra"))
         sdec = _safe_float(row.get("dec"))
         if pmra is None or pmdec is None or sra is None or sdec is None:
             continue
         pm_tot = math.hypot(pmra, pmdec)
-        if plx and plx > 0.1 and (4.74047 * pm_tot / plx) >= 100.0:
+        pm_err = max(0.05, math.hypot(pmra_e, pmdec_e))
+        pm_snr = pm_tot / pm_err
+        plx_snr = (plx / plx_e) if (plx is not None and plx_e and plx_e > 0) else 0.0
+        # Strict SNR >= 5 gate prevents noisy-parallax fake runaways & random faint-star vector alignments.
+        if plx and plx > 0.1 and plx_snr >= 5.0 and (4.74047 * pm_tot / plx) >= 100.0:
             runaways += 1
-        if pm_tot >= 2.0:
+        if pm_tot >= 2.5 and pm_snr >= 5.0:
             clean.append({"id": str(row.get("source_id") or "")[-8:], "ra": sra, "dec": sdec, "pmra": pmra, "pmdec": pmdec, "pm": pm_tot})
 
     pairs = []
@@ -605,16 +664,28 @@ def _gaia_antiparallel_check_cloud(ra: float, dec: float) -> tuple[int, int, lis
 
 
 def _refresh_arxiv_cloud(reg: dict[str, Any]) -> int:
+    cycle = int((reg.get("cross_site_workflow") or {}).get("cycle_count") or 0)
+    buckets = [
+        'all:"exoplanet transit" OR all:"TESS"',
+        'all:"superluminal" OR all:"blazar jet"',
+        'all:"light echo" OR all:"microlensing"',
+        'all:"Gaia astrometry" OR all:"astrometric planet"',
+        'all:"multi-messenger" OR all:"fast radio burst"',
+        'all:"transmission spectroscopy" OR all:"JWST exoplanet"',
+    ]
+    query = buckets[cycle % len(buckets)]
+    start = ((cycle // len(buckets)) * 10) % 160
+    added = 0
     try:
-        with httpx.Client(timeout=18.0, headers=HEADERS) as cli:
+        with httpx.Client(timeout=20.0, headers=HEADERS) as cli:
             r = cli.get(ARXIV_API_URL, params={
-                "search_query": 'all:"superluminal" OR all:"light echo" OR all:"exoplanet transit"',
-                "sortBy": "submittedDate", "sortOrder": "descending", "max_results": 8,
+                "search_query": query,
+                "sortBy": "submittedDate", "sortOrder": "descending",
+                "start": start, "max_results": 12,
             })
             r.raise_for_status()
         root = ET.fromstring(r.text)
         ns = {"a": "http://www.w3.org/2005/Atom"}
-        added = 0
         for e in root.findall("a:entry", ns):
             eid = (e.findtext("a:id", default="", namespaces=ns) or "").strip()
             title = " ".join((e.findtext("a:title", default="", namespaces=ns) or "").split())
@@ -626,13 +697,67 @@ def _refresh_arxiv_cloud(reg: dict[str, Any]) -> int:
                 added += 1
         record_site_activity(
             "ARXIV_OPENALEX", "export.arxiv.org",
-            "Güncel süperlüminal & ötegezegen makale taraması",
+            f"Dönüşümlü arXiv taraması (küme #{(cycle % len(buckets)) + 1})",
             f"{added} yeni arXiv ön baskısı literatür arşivine eklendi.",
             actor="Site 3 Bulut Ajanı", latency_ms=500, persist=False, reg=reg,
         )
-        return added
     except Exception:
-        return 0
+        pass
+
+    if added == 0:
+        oa_added = 0
+        try:
+            with httpx.Client(timeout=20.0, headers=HEADERS) as cli:
+                ro = cli.get(
+                    "https://api.openalex.org/works",
+                    params={
+                        "search": "TESS exoplanet transit OR superluminal jet",
+                        "sort": "publication_date:desc",
+                        "per-page": 15,
+                        "page": (cycle % 10) + 1,
+                    },
+                )
+                ro.raise_for_status()
+            for w in (ro.json().get("results") or []):
+                wid = str(w.get("id") or "").strip()
+                title = " ".join(str(w.get("title") or "").split())
+                if not title or not wid:
+                    continue
+                pub = str(w.get("publication_date") or w.get("publication_year") or "")[:10]
+                authors = [
+                    str((a.get("author") or {}).get("display_name") or "").strip()
+                    for a in (w.get("authorships") or [])[:3]
+                    if (a.get("author") or {}).get("display_name")
+                ]
+                inst_tags = ["OpenAlex"]
+                for a in (w.get("authorships") or [])[:4]:
+                    for inst in (a.get("institutions") or [])[:2]:
+                        dn = str(inst.get("display_name") or "")
+                        if dn and len(inst_tags) < 4 and dn not in inst_tags:
+                            inst_tags.append(dn)
+                if _upsert_paper_list(reg, {
+                    "paper_uid": wid,
+                    "source": "OpenAlex",
+                    "title": title,
+                    "date": pub,
+                    "authors": authors,
+                    "institution_tags": inst_tags,
+                    "topic_tags": ["Ötegezegen & Süperlüminal"],
+                    "cited_by": int(w.get("cited_by_count") or 0),
+                    "url": wid,
+                }):
+                    oa_added += 1
+            added += oa_added
+            record_site_activity(
+                "ARXIV_OPENALEX", "api.openalex.org",
+                f"OpenAlex literatür yedeği (sayfa {(cycle % 10) + 1})",
+                f"{oa_added} yeni OpenAlex yayını literatür arşivine eklendi.",
+                actor="Site 3 Bulut Ajanı", latency_ms=650, persist=False, reg=reg,
+            )
+        except Exception:
+            pass
+
+    return added
 
 
 def run_stage3_superluminal_cloud(reg: dict[str, Any], limit: int = 2, actor: str = "Site 3 Bulut Ajanı") -> int:
@@ -794,6 +919,7 @@ def main(argv: list[str] | None = None) -> int:
 
     reg = load_registry()
     wf = reg.setdefault("cross_site_workflow", {})
+    n1 = n2 = n3 = 0
     if args.stage in {"1", "all"}:
         n1 = run_stage1_exoplanet_cloud(reg, limit=args.limit)
         print(f"[Stage 1 -> Site 2] Scanned {n1} TESS targets.")
@@ -804,6 +930,8 @@ def main(argv: list[str] | None = None) -> int:
         n3 = run_stage3_superluminal_cloud(reg, limit=max(2, args.limit - 1))
         print(f"[Stage 3 -> Site 1 Feedback] Scanned {n3} superluminal/twin targets.")
 
+    meta = reg.setdefault("meta", {})
+    meta["total_inspections"] = int(meta.get("total_inspections") or 0) + n1 + n3
     wf["cycle_count"] = int(wf.get("cycle_count") or 0) + (1 if args.stage in {"3", "all"} else 0)
     wf["last_run_utc"] = _now_utc()
     save_registry(reg)

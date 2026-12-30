@@ -121,3 +121,12 @@ def test_daily_email_digest_builds_verified_html_without_localhost():
     assert "https://blackhaloqueen2027.github.io/cosmos-observatory/" in digest["html_body"]
 
 
+def test_unified_archive_tab_and_live_reload_present():
+    hub_html = (Path(__file__).resolve().parent.parent / "docs" / "index.html").read_text(encoding="utf-8")
+    for token in ("Geçmiş İnceleme Arşivi", "view-archive", "RAW_EXO", "RAW_CAT", "RAW_SL", "kExoCand", "kInsp"):
+        assert token in hub_html, f"Missing live-reload/archive token: {token}"
+    assert "127.0.0.1" not in hub_html
+    assert "localhost" not in hub_html
+
+
+
