@@ -1,0 +1,82 @@
+"""Automated tests for cumulative registry, Gaia 503 mirror fallback, cloud relay, and unified FastAPI UI."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+
+from cosmos_engine.build_pages import build_static_catalog
+from cosmos_engine.cloud_relay import run_relay
+from cosmos_engine.registry import load_registry, seed_from_local_observatories
+from cosmos_engine.webapp import app
+
+TRAINER_DIR = Path(__file__).resolve().parent.parent / "kaggle_trainer"
+if str(TRAINER_DIR) not in sys.path:
+    sys.path.insert(0, str(TRAINER_DIR))
+import train_evolving_ai as marathon  # noqa: E402
+
+
+def test_seed_merges_all_local_observatories_without_25_cap():
+    reg = load_registry()
+    seed_from_local_observatories(reg)
+    assert len(reg["celestial_objects"]) >= 50
+    assert len(reg["exoplanet_candidates"]) >= 60
+    assert len(reg["literature_papers"]) >= 1000
+    assert len(reg["site_telemetry"]) == 8
+    assert len(reg["activity_stream"]) >= 3
+
+
+def test_gaia_resilient_falls_back_to_mast_on_esa_503():
+    calls = []
+
+    def fake_fetch(url: str, *, data=None, timeout=45, retries=4):
+        calls.append(url)
+        if "gea.esac.esa.int" in url:
+            raise RuntimeError("HTTP Error 503: Service Unavailable")
+        if "mast.stsci.edu" in url:
+            return json.dumps({
+                "data": [{
+                    "source_id": "1234567890123",
+                    "ra": 85.1, "dec": -35.2, "parallax": 10.0,
+                    "pmra": 25.0, "pmdec": -10.0, "phot_g_mean_mag": 11.2,
+                    "bp_rp": 1.1, "ruwe": 3.4, "astrometric_excess_noise": 0.9,
+                }]
+            })
+        return "{}"
+
+    with patch.object(marathon, "_fetch_with_retry", side_effect=fake_fetch):
+        rows, src = marathon.query_gaia_resilient(80.0, 90.0, limit=100)
+    assert len(rows) >= 1
+    assert "MAST" in src
+    assert any("gea.esac.esa.int" in u for u in calls)
+    assert any("mast.stsci.edu" in u for u in calls)
+
+
+def test_cloud_relay_builds_valid_catalog():
+    res = run_relay(accelerator="cpu", skip_kaggle=True, skip_live_scan=True, actor="Pytest Relay")
+    out_path = Path(res["catalog_path"])
+    assert out_path.exists()
+    assert out_path.stat().st_size < 4 * 1024 * 1024  # stays lightweight for GitHub Pages
+    data = json.loads(out_path.read_text(encoding="utf-8"))
+    assert data["counts"]["celestial_total"] >= 50
+    assert data["counts"]["exoplanets_total"] >= 60
+    assert data["counts"]["papers_total"] >= 1000
+    assert "site_telemetry" in data and len(data["site_telemetry"]) == 8
+
+
+def test_webapp_live_activity_and_ui_endpoints():
+    client = TestClient(app)
+    r_home = client.get("/")
+    assert r_home.status_code == 200
+    assert "Canlı AI İzleyici" in r_home.text
+    r_health = client.get("/health")
+    assert r_health.status_code == 200
+    r_live = client.get("/api/live-activity")
+    assert r_live.status_code == 200
+    payload = r_live.json()
+    assert payload["counts"]["papers_total"] >= 1000
+    assert len(payload["site_telemetry"]) == 8

@@ -22,11 +22,13 @@ from .kaggle_bridge import (
     select_suspicious_queue,
 )
 from .live_discovery import discover_live_exotic_batch
-from .memory import init_db, list_targets
+from .memory import PROJECT_ROOT, init_db, list_targets
 from .missions import fetch_multiband_sky_image
 from .pipeline import EXOTIC_CATALOG, TARGETS_DIR, analyze_cosmic_target
+from .registry import load_registry
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
+TRAINED_DIR = PROJECT_ROOT / "models_trained"
 
 
 class ScanCoordinator:
@@ -149,6 +151,45 @@ def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@app.get("/api/live-activity")
+def api_live_activity() -> JSONResponse:
+    reg = load_registry()
+    cel = reg.get("celestial_objects") or []
+    exo = reg.get("exoplanet_candidates") or []
+    pap = reg.get("literature_papers") or []
+    inst_counts: dict[str, int] = {}
+    for p in pap:
+        for tag in p.get("institution_tags") or []:
+            inst_counts[tag] = inst_counts.get(tag, 0) + 1
+    return JSONResponse(
+        {
+            "meta": reg.get("meta") or {},
+            "scanner": {
+                "running": coord.running,
+                "done": coord.done,
+                "total": coord.total,
+                "current": coord.current,
+                "cycle": coord.cycle,
+            },
+            "counts": {
+                "celestial_total": len(cel),
+                "high_exotic": sum(1 for x in cel if x.get("primary_class") == "EXOTIC_HIGH_PRIORITY"),
+                "superluminal_total": sum(1 for x in cel if x.get("category") == "SUPERLUMINAL" or x.get("superluminal_metrics")),
+                "exoplanets_total": len(exo),
+                "papers_total": len(pap),
+                "total_inspections": int((reg.get("meta") or {}).get("total_inspections") or 0),
+            },
+            "site_telemetry": reg.get("site_telemetry") or {},
+            "activity_stream": (reg.get("activity_stream") or [])[:180],
+            "ai_evolution": reg.get("ai_evolution") or {"latest_report": {}, "history": []},
+            "institution_counts": dict(sorted(inst_counts.items(), key=lambda kv: kv[1], reverse=True)),
+            "celestial_objects": cel,
+            "exoplanet_candidates": exo,
+            "literature_papers": pap,
+        }
+    )
+
+
 @app.get("/api/targets")
 def api_targets() -> JSONResponse:
     return JSONResponse(
@@ -215,3 +256,35 @@ def api_kaggle_status() -> JSONResponse:
 @app.post("/api/kaggle/pull")
 def api_kaggle_pull() -> JSONResponse:
     return JSONResponse(pull_kaggle_deep_results())
+
+
+def _read_trained_json(filename: str, default: Any) -> Any:
+    p = TRAINED_DIR / filename
+    if p.exists():
+        try:
+            return json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return default
+
+
+@app.get("/api/ai-catalog")
+def api_ai_catalog() -> JSONResponse:
+    return JSONResponse(
+        {
+            "training_report": _read_trained_json("training_report.json", {}),
+            "top_unconfirmed_planets": _read_trained_json("top_unconfirmed_planets.json", []),
+            "kaggle_ood_exotics": _read_trained_json("top_exotic_discoveries.json", []),
+            "research_kb": _read_trained_json("research_knowledge_base.json", {}),
+            "evolution_history": _read_trained_json("evolution_history.json", []),
+        }
+    )
+
+
+@app.post("/api/scanner/toggle")
+def api_scanner_toggle() -> JSONResponse:
+    if coord.running:
+        coord.stop()
+        return JSONResponse({"running": False, "message": "Otonom tarayıcı durduruluyor..."})
+    coord.start_missing()
+    return JSONResponse({"running": True, "message": "Otonom tarayıcı başlatıldı."})

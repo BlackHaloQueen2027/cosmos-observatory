@@ -13,6 +13,7 @@ import numpy as np
 from astropy.io import fits
 
 from .memory import CACHE_DIR
+from .registry import record_site_activity
 
 GAIA_TAP_URL = "https://gea.esac.esa.int/tap-server/tap/sync"
 IRSA_TAP_URL = "https://irsa.ipac.caltech.edu/TAP/sync"
@@ -73,6 +74,7 @@ def query_esa_gaia(ra: float, dec: float, radius_deg: float = 0.008) -> dict[str
         "ORDER BY phot_g_mean_mag ASC"
     )
     try:
+        t0 = time.time()
         with httpx.Client(timeout=18.0, headers=HEADERS) as client:
             r = client.get(
                 GAIA_TAP_URL,
@@ -80,11 +82,13 @@ def query_esa_gaia(ra: float, dec: float, radius_deg: float = 0.008) -> dict[str
             )
             r.raise_for_status()
             payload = r.json()
+        ms = (time.time() - t0) * 1000.0
         meta_names = [m["name"] for m in payload.get("metadata", [])]
         rows = payload.get("data", [])
         if not rows:
             res = {"available": True, "found": False}
             _cache_write(cpath, res)
+            record_site_activity("ESA_GAIA", f"RA {ra:.3f}°, Dec {dec:.3f}°", "RUWE · Hız · HR Diyagramı", "Bu konide Gaia kaynağı yok.", latency_ms=ms, hit=False)
             return res
         row = dict(zip(meta_names, rows[0]))
         plx = _safe_float(row.get("parallax"))
@@ -125,8 +129,71 @@ def query_esa_gaia(ra: float, dec: float, radius_deg: float = 0.008) -> dict[str
             "n_neighbors_cone": len(rows),
         }
         _cache_write(cpath, res)
+        record_site_activity(
+            "ESA_GAIA",
+            f"Gaia {res['source_id'][-8:]}",
+            "RUWE · Hız · HR Diyagramı · Yalpalama",
+            f"RUWE={res['ruwe']}, v_tan={res['v_tan_kms']} km/s, d={res['distance_pc']} pc",
+            coords_or_query=f"RA {ra:.3f}°, Dec {dec:.3f}°",
+            score_or_prob=res["ruwe"],
+            latency_ms=ms,
+            status="AKTİF",
+            hit=True,
+        )
         return res
     except Exception as exc:
+        # Automatic fallback to NASA MAST Gaia DR3 mirror on ESA HTTP 503 / timeout!
+        try:
+            t1 = time.time()
+            req_payload = {
+                "service": "Mast.Catalogs.GaiaDR3.Cone",
+                "params": {"ra": float(ra), "dec": float(dec), "radius": float(radius_deg)},
+                "format": "json",
+                "pagesize": 3,
+                "page": 1,
+            }
+            with httpx.Client(timeout=18.0, headers=HEADERS) as client:
+                r2 = client.post(MAST_INVOKE_URL, data={"request": json.dumps(req_payload)})
+                r2.raise_for_status()
+                rows2 = r2.json().get("data") or []
+            ms2 = (time.time() - t1) * 1000.0
+            if rows2:
+                row = rows2[0]
+                plx = _safe_float(row.get("parallax"))
+                pmra = _safe_float(row.get("pmra")) or 0.0
+                pmdec = _safe_float(row.get("pmdec")) or 0.0
+                gmag = _safe_float(row.get("phot_g_mean_mag"))
+                dist_pc = (1000.0 / plx) if (plx is not None and plx > 0.05) else None
+                mg_abs = (gmag - 5.0 * math.log10(dist_pc) + 5.0) if (gmag is not None and dist_pc is not None) else None
+                v_tan_kms = (4.74047 * (math.hypot(pmra, pmdec) / 1000.0) * dist_pc) if dist_pc is not None else None
+                res = {
+                    "available": True, "found": True, "source_id": str(row.get("source_id") or ""),
+                    "ra": _safe_float(row.get("ra")), "dec": _safe_float(row.get("dec")),
+                    "parallax_mas": plx, "distance_pc": round(dist_pc, 2) if dist_pc else None,
+                    "distance_ly": round(dist_pc * 3.26156, 1) if dist_pc else None,
+                    "g_mag": round(gmag, 3) if gmag is not None else None,
+                    "bp_rp": _safe_float(row.get("bp_rp")),
+                    "mg_abs": round(mg_abs, 3) if mg_abs is not None else None,
+                    "ruwe": _safe_float(row.get("ruwe")),
+                    "astrometric_excess_noise": _safe_float(row.get("astrometric_excess_noise")) or 0.0,
+                    "v_tan_kms": round(v_tan_kms, 1) if v_tan_kms is not None else None,
+                    "v_3d_kms": round(v_tan_kms, 1) if v_tan_kms is not None else None,
+                    "radial_velocity_kms": _safe_float(row.get("radial_velocity")),
+                    "phot_variable_flag": str(row.get("phot_variable_flag") or ""),
+                    "non_single_star": 0, "n_neighbors_cone": len(rows2),
+                    "mirror": "NASA MAST Gaia DR3",
+                }
+                _cache_write(cpath, res)
+                record_site_activity(
+                    "NASA_MAST", f"Gaia Aynası {res['source_id'][-8:]}",
+                    "ESA Yedeği → MAST GaiaDR3 Cone",
+                    f"RUWE={res['ruwe']}, d={res['distance_pc']} pc",
+                    coords_or_query=f"RA {ra:.3f}°, Dec {dec:.3f}°",
+                    latency_ms=ms2, status="YEDEK_AYNA", hit=True,
+                )
+                return res
+        except Exception:
+            pass
         return {"available": False, "found": False, "error": str(exc)[:140]}
 
 
@@ -144,10 +211,12 @@ def query_nasa_irsa_wise(ra: float, dec: float, radius_deg: float = 0.008) -> di
         f"WHERE CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', {ra:.6f}, {dec:.6f}, {radius_deg:.4f}))=1"
     )
     try:
+        t0 = time.time()
         with httpx.Client(timeout=18.0, headers=HEADERS) as client:
             r = client.get(IRSA_TAP_URL, params={"QUERY": adql, "FORMAT": "json"})
             r.raise_for_status()
             payload = r.json()
+        ms = (time.time() - t0) * 1000.0
         meta_names = [m["name"] for m in payload.get("metadata", [])]
         rows = payload.get("data", [])
         if not rows:
@@ -179,6 +248,17 @@ def query_nasa_irsa_wise(ra: float, dec: float, radius_deg: float = 0.008) -> di
             "ir_variable": ir_variable,
         }
         _cache_write(cpath, res)
+        record_site_activity(
+            "NASA_IRSA",
+            f"AllWISE {res['designation'][:12]}",
+            "Orta-IR Toz/Enkaz (W1−W2, W1−W3) & Değişkenlik",
+            f"W1−W2={w1_w2}, W1−W3={w1_w3}, var_flg={var_flg}",
+            coords_or_query=f"RA {ra:.3f}°, Dec {dec:.3f}°",
+            score_or_prob=w1_w2,
+            latency_ms=ms,
+            status="AKTİF",
+            hit=True,
+        )
         return res
     except Exception as exc:
         return {"available": False, "found": False, "error": str(exc)[:140]}

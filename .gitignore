@@ -11,3 +11,5 @@ kaggle.json
 access_token
 reports/targets/*.json
 reports/kaggle_outputs/
+kaggle_jobs/
+!data/cumulative_registry.json

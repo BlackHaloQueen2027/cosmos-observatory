@@ -14,6 +14,7 @@ from .exotic_detectors import (
 )
 from .image_vision import analyze_multiband_images
 from .memory import REPORTS_DIR, init_db, upsert_target
+from .registry import upsert_live_cosmos_report
 from .missions import (
     load_tess_lightcurve_for_anomaly,
     query_esa_gaia,
@@ -71,6 +72,7 @@ def analyze_cosmic_target(
     dec: float,
     tic_id: int | None = None,
     target_key: str | None = None,
+    actor: str = "Yerel AI",
 ) -> dict[str, Any]:
     """Run all 5 space-mission queries + 6 exotic detectors and persist to SQLite Cosmic Memory."""
     t0 = time.time()
@@ -164,4 +166,5 @@ def analyze_cosmic_target(
     out_path = TARGETS_DIR / f"{tkey}.json"
     out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     upsert_target(report, str(out_path))
+    upsert_live_cosmos_report(report, actor=actor)
     return report

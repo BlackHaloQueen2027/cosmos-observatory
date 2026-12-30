@@ -1,15 +1,15 @@
-name: Self-Evolving Astrophysics AI (Quota-Smart Kaggle + Literature + Pages)
+name: Self-Evolving Astrophysics AI (Weekly Optional GPU / Manual Dispatch)
 
 on:
   schedule:
-    # Daily at 03:30 UTC on FREE Kaggle CPU (0 GPU quota burned!)
-    - cron: "30 3 * * *"
+    # Weekly Sunday 03:30 UTC — gentle GPU refresh (<2.5h / 30h weekly quota!)
+    - cron: "30 3 * * 0"
   workflow_dispatch:
     inputs:
       accelerator:
-        description: "Kaggle accelerator (cpu saves 100% GPU quota; gpu uses weekly 30h quota)"
+        description: "Kaggle accelerator"
         required: false
-        default: "cpu"
+        default: "gpu"
         type: choice
         options:
           - cpu
@@ -30,8 +30,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Kaggle CLI
-        run: pip install --quiet kaggle
+      - name: Install dependencies
+        run: pip install --quiet numpy scipy astropy httpx pillow scikit-learn kaggle
 
       - name: Configure Kaggle API token
         env:
@@ -41,52 +41,17 @@ jobs:
           printf "%s" "$KAGGLE_API_TOKEN" > ~/.kaggle/access_token
           chmod 600 ~/.kaggle/access_token
 
-      - name: Pull previous Kaggle Evolving AI v2 results (if completed)
-        run: |
-          mkdir -p models_trained
-          kaggle kernels output ecesuaslan/cosmos-evolving-ai-v2 -p models_trained || true
-
-      - name: Update evolution history & rebuild GitHub Pages catalog
+      - name: Execute Weekly AI Evolution Relay
         env:
           PYTHONPATH: .
-        run: |
-          python -c "
-          import json, pathlib
-          tr = pathlib.Path('models_trained/training_report.json')
-          hist_p = pathlib.Path('models_trained/evolution_history.json')
-          hist = json.loads(hist_p.read_text()) if hist_p.exists() else []
-          if tr.exists():
-              d = json.loads(tr.read_text())
-              ts = d.get('completed_at_utc')
-              if ts and not any(x.get('completed_at_utc') == ts for x in hist):
-                  hist.append({
-                      'completed_at_utc': ts,
-                      'roc_auc_cv5': (d.get('exoplanet_vetter_ai') or {}).get('roc_auc_cv5'),
-                      'n_samples': (d.get('exoplanet_vetter_ai') or {}).get('n_samples'),
-                      'papers_harvested': (d.get('knowledge_harvest') or {}).get('total_papers_harvested'),
-                      'ra_slice': (d.get('cosmos_exotic_ood_ai') or {}).get('ra_slice'),
-                  })
-                  hist_p.write_text(json.dumps(hist[-60:], indent=2))
-          "
-          python -m cosmos_engine.build_pages
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          ACCEL: ${{ github.event.inputs.accelerator || 'gpu' }}
+        run: python -m cosmos_engine.cloud_relay --accelerator "$ACCEL" --live-batch 10 --actor "Kaggle Haftalık AI Eğitici"
 
-      - name: Push next Quota-Smart Kaggle Evolving AI run
-        env:
-          ACCEL: ${{ github.event.inputs.accelerator || 'cpu' }}
-        run: |
-          python -c "
-          import json, os, pathlib
-          p = pathlib.Path('kaggle_trainer/kernel-metadata.json')
-          m = json.loads(p.read_text())
-          m['enable_gpu'] = 'true' if os.environ.get('ACCEL') == 'gpu' else 'false'
-          p.write_text(json.dumps(m, indent=2))
-          "
-          kaggle kernels push -p kaggle_trainer
-
-      - name: Commit & Publish updated AI knowledge + discoveries to GitHub Pages
+      - name: Commit & Publish evolved catalog
         run: |
           git config user.name "cosmos-ai-evolution-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add docs/catalog.json models_trained/training_report.json models_trained/top_exotic_discoveries.json models_trained/top_unconfirmed_planets.json models_trained/research_knowledge_base.json models_trained/evolution_history.json || true
-          git diff --staged --quiet || git commit -m "Auto-evolve AI knowledge, planets & exotics [skip ci]"
+          git add data/cumulative_registry.json docs/catalog.json models_trained/training_report.json models_trained/top_exotic_discoveries.json models_trained/top_unconfirmed_planets.json models_trained/research_knowledge_base.json kaggle_trainer/kernel-metadata.json || true
+          git diff --staged --quiet || git commit -m "Weekly AI evolution & multi-satellite update [skip ci]"
           git push
