@@ -72,7 +72,7 @@ def test_webapp_live_activity_and_ui_endpoints():
     client = TestClient(app)
     r_home = client.get("/")
     assert r_home.status_code == 200
-    assert "3-Site İş Akışı" in r_home.text
+    assert "Canlı Ajan Sahnesi" in r_home.text
     r_health = client.get("/health")
     assert r_health.status_code == 200
     r_live = client.get("/api/live-activity")
@@ -105,4 +105,8 @@ def test_three_independent_online_sites_have_zero_localhost_links():
         data = json.loads(jp.read_text(encoding="utf-8"))
         assert isinstance(data, dict)
         assert jp.stat().st_size < 5 * 1024 * 1024
+
+    hub_html = (docs / "index.html").read_text(encoding="utf-8")
+    for token in ("Canlı Ajan Sahnesi", "10 Maddelik Çürütme", "Zaman-Tersinir", "exoplanet_data.json", "superluminal_data.json"):
+        assert token in hub_html, f"Missing unified single-site token: {token}"
 
