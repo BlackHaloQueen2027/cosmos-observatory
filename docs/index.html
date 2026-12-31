@@ -679,12 +679,31 @@ function openCurrentTargetDossier() {
 }
 
 /* ── GitHub Actions + Live State Polling ── */
+let ghApiOk = false;
+function renderTickerFromLive() {
+  if (ghApiOk) return;
+  const raw = (LIVE && LIVE.cross_site_workflow && LIVE.cross_site_workflow.last_run_utc) || (LIVE && LIVE.updated_at_utc) || '';
+  const m = String(raw).match(/(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
+  if (!m) return;
+  const last = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+  const ageMin = Math.max(0, Math.round((Date.now() - last) / 60000));
+  const nextMin = 20 - ageMin;
+  const fresh = ageMin <= 45;
+  const dot = document.getElementById('ghDot');
+  if (dot) dot.className = 'pulse' + (fresh ? '' : ' wait');
+  document.getElementById('tickerText').innerText = fresh
+    ? `7/24 bulut çalışıyor — son tur ${String(raw).slice(11, 19)} UTC (${ageMin} dk önce)`
+    : `Son bulut turu ${ageMin} dk önce (${String(raw).slice(0, 19)} UTC) — sıradaki tur bekleniyor`;
+  document.getElementById('countdownLbl').innerText = nextMin > 0 ? `Sonraki bulut turu: ~${nextMin} dk` : 'Sonraki bulut turu: birazdan';
+}
+
 async function pollGitHubActions() {
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/runs?per_page=1`);
-    if (!r.ok) return;
+    if (!r.ok) { ghApiOk = false; renderTickerFromLive(); return; }
     const run = ((await r.json()).workflow_runs || [])[0];
-    if (!run) return;
+    if (!run) { ghApiOk = false; renderTickerFromLive(); return; }
+    ghApiOk = true;
     const active = run.status === 'in_progress' || run.status === 'queued';
     document.getElementById('ghDot').className = 'pulse' + (active ? '' : ' wait');
     document.getElementById('tickerText').innerText = active
@@ -702,7 +721,7 @@ async function pollGitHubActions() {
         }
       }
     }
-  } catch (_e) {}
+  } catch (_e) { ghApiOk = false; renderTickerFromLive(); }
 }
 
 async function pollRawLiveState() {
@@ -731,6 +750,7 @@ async function pollRawLiveState() {
       else if (activeView === 'archive') renderArchive();
     }
     renderAllStatic();
+    renderTickerFromLive();
   } catch (_e) {}
 }
 
